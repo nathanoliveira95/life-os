@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.15.0  ◉ ONLINE";
+  content:"v2.16.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5353,7 +5353,7 @@ return new Promise(function(res,rej){
       <div class="reg-sec-hd"><span class="reg-sec-t">📋 Esperado para hoje</span><span class="reg-sec-sub" id="reg-plan-sum"></span></div>
       <div class="tw">
         <table class="reg-plan-tbl">
-          <thead><tr><th style="width:48px"></th><th>Tarefa</th><th style="width:110px;text-align:right">XP</th><th style="width:110px">Status</th><th style="width:48px"></th></tr></thead>
+          <thead><tr><th style="width:48px"></th><th>Tarefa</th><th style="width:260px">Missão</th><th style="width:110px;text-align:right">XP</th><th style="width:110px">Status</th><th style="width:48px"></th></tr></thead>
           <tbody id="reg-plan-body"></tbody>
         </table>
       </div>
@@ -7167,7 +7167,8 @@ function editBacklog(id){ const e = LS.backlog.get().find(x => x.id === id); if 
 function blFiltered(){
   // "Feito" = registros nas metas (LS.backlog) + tarefas concluídas (LS.daytasks)
   const tasksDone = [];
-  try { const s = LS.daytasks.get()||{}; Object.keys(s).forEach(k => (s[k]||[]).forEach(t => { if (t && t.done) tasksDone.push({ kind:'task', id:t.id, date:k, title:t.title||'Tarefa', xp:parseInt(t.xp)||0, subs:t.subs||[] }); })); } catch(e){}
+  const linked = new Set(LS.backlog.get().filter(e => e.fromTask).map(e => e.fromTask));
+  try { const s = LS.daytasks.get()||{}; Object.keys(s).forEach(k => (s[k]||[]).forEach(t => { if (t && t.done && !(t.goalId && linked.has(t.id))) tasksDone.push({ kind:'task', id:t.id, date:k, title:t.title||'Tarefa', xp:parseInt(t.xp)||0, subs:t.subs||[] }); })); } catch(e){}
   const all = LS.backlog.get().concat(tasksDone).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const goalMap = Object.fromEntries(LS.goals.get().map(g => [g.id, g]));
   const q = (blView.q||'').trim().toLowerCase();
@@ -7198,7 +7199,7 @@ function renderBacklog(){
   const hasFilter = (blView.q||'').trim() || blView.cat!=='all' || blView.goal!=='all';
   const tb = document.getElementById('backlog-toolbar');
   if (tb) tb.innerHTML = `
-    <button class="btn btn-p" onclick="openBacklogModal()">+ Registrar em uma meta</button>
+    <button class="btn btn-p" onclick="openBacklogModal()">+ Registrar em uma missão</button>
     <div class="bl-search"><span class="bl-search-ico">🔍</span><input id="bl-q" placeholder="Buscar tarefa, meta, nota…" value="${esc(blView.q)}" oninput="blSearch(this.value)"></div>
     <select class="bl-fsel" onchange="setBlFilter('cat',this.value)"><option value="all">Todas as categorias</option>${catOpts}</select>
     <select class="bl-fsel" onchange="setBlFilter('goal',this.value)"><option value="all">Todas as metas</option>${goalOpts}</select>
@@ -9618,7 +9619,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.15.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.16.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -11913,11 +11914,13 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
     const arr = s[fromKey] || []; const i = arr.findIndex(t => t.id === id); if (i < 0) return;
     const [t] = arr.splice(i, 1); if (arr.length) s[fromKey] = arr; else delete s[fromKey];
     (s[toKey] = s[toKey] || []).push(t); LS.daytasks.set(s);
+    try { if (typeof window.dtSyncBacklog === 'function') window.dtSyncBacklog(toKey, t); } catch(e){}
     try { toast(toKey === K(new Date()) ? '→ Movida para hoje' : '→ Tarefa movida'); } catch(e){}
     try { if (typeof window.dtRefresh === 'function') window.dtRefresh(); } catch(e){}
     renderCalendarPage();
   };
 
+  let D_GOALS = {};
   function collect(){
     const today = K(new Date());
     const tasksByDay = LS.daytasks.get() || {};
@@ -11926,7 +11929,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
     const trips = (LS.viagens && LS.viagens.get()) || [];
     const assets = (LS.dreams && LS.dreams.get()) || [];
     const gPct = g => { const t = parseFloat(g.target)||0; return t > 0 ? Math.min(100, Math.round(goalDone(g.id)/t*100)) : 0; };
-    const byId = Object.fromEntries(goals.map(g => [g.id, g]));
+    const byId = Object.fromEntries(goals.map(g => [g.id, g])); D_GOALS = byId;
     const ready = g => { const a = goalAfterId(g); return !a || !byId[a] || isGoalDone(byId[a]); };
     return { today, tasksByDay, goals, events, trips, assets, gPct, byId, ready };
   }
@@ -11934,7 +11937,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
   // ---------- itens de lista ----------
   const taskIt = (k, t, today, actions) => `<div class="tl-it ${t.done?'is-done':''}">
       <button class="tl-chk ${t.done?'on':''}" onclick="dtToggle('${k}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button>
-      <div class="tl-it-main"><div class="tl-it-t">${esc(t.title||'Tarefa')}</div><div class="tl-it-s">Tarefa${k!==today?' · '+short(k):''}${(parseInt(t.xp)||0)>0?' · +'+parseInt(t.xp)+' XP':''}</div></div>
+      <div class="tl-it-main"><div class="tl-it-t">${esc(t.title||'Tarefa')}</div><div class="tl-it-s">Tarefa${k!==today?' · '+short(k):''}${(parseInt(t.xp)||0)>0?' · +'+parseInt(t.xp)+' XP':''}${t.goalId&&D_GOALS[t.goalId]?' · <span class="tl-tk-goal">🎯 '+esc(D_GOALS[t.goalId].name||'')+'</span>':''}</div></div>
       ${actions||''}</div>`;
   const goalIt = (g, D, extra) => { const p = D.gPct(g); return `<div class="tl-it is-goal ${catSlug(g.category)}" onclick="achOpenGoal('${g.id}')">
       <span class="tl-ic">🎯</span>
@@ -11947,51 +11950,55 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
   function listsHtml(D){
     const { today, tasksByDay, goals, events, trips } = D;
     const open = goals.filter(g => !isGoalDone(g));
-    // HOJE
-    const tToday = tasksByDay[today] || [];
-    const tDone = tToday.filter(t => t.done).length;
-    const gToday = open.filter(g => g.deadline === today);
-    const eToday = events.filter(e => e.date === today);
-    const vToday = trips.filter(v => v.dataIni === today);
-    // ATRASADO
-    const lateTasks = []; Object.keys(tasksByDay).filter(k => k < today).sort().forEach(k => (tasksByDay[k]||[]).forEach(t => { if (!t.done) lateTasks.push({k, t}); }));
-    const lateGoals = open.filter(g => g.deadline && g.deadline < today).sort((a,b) => a.deadline.localeCompare(b.deadline));
-    // PRÓXIMOS 7 DIAS
-    const days = []; let nNext = 0; for (let i=1;i<=7;i++){ const k = addDays(today, i);
-      const items = (tasksByDay[k]||[]).map(t => taskIt(k, t, today, t.done?'':`<button class="tl-act" onclick="tlMoveTask('${k}','${t.id}','${today}')" title="Fazer hoje">↙ hoje</button>`))
-        .concat(open.filter(g => g.deadline === k).map(g => goalIt(g, D)))
-        .concat(events.filter(e => e.date === k).map(evIt))
-        .concat(trips.filter(v => v.dataIni === k).map(v => tripIt(v, 'Viagem começa')));
-      nNext += items.length;
-      if (items.length) days.push(`<div class="tl-day"><div class="tl-day-hd">${i===1?'Amanhã':DOW[parse(k).getDay()]} <small>${short(k)}</small></div>${items.join('')}</div>`); }
-    // DÁ PARA ADIANTAR: tarefas futuras + missões liberadas (degrau anterior concluído) ainda em 0%
-    const ahead = []; Object.keys(tasksByDay).filter(k => k > today).sort().forEach(k => (tasksByDay[k]||[]).forEach(t => { if (!t.done) ahead.push(taskIt(k, t, today, `<button class="tl-act" onclick="tlMoveTask('${k}','${t.id}','${today}')" title="Trazer para hoje">↙ fazer hoje</button>`)); }));
-    const readyGoals = open.filter(g => D.ready(g) && D.gPct(g) === 0 && (!g.deadline || g.deadline > today))
-      .sort((a,b) => (a.deadline||'9999').localeCompare(b.deadline||'9999')).slice(0, 8);
-    const aheadHtml = ahead.slice(0, 10).join('') + readyGoals.map(g => goalIt(g, D, 'pronta para começar')).join('');
+    const tasksOf = (pred) => { const out = []; Object.keys(tasksByDay).sort().forEach(k => { if (pred(k)) (tasksByDay[k]||[]).forEach(t => out.push({k, t})); }); return out; };
+    const todayBtn = (x, lbl) => `<button class="tl-act" onclick="tlMoveTask('${x.k}','${x.t.id}','${today}')" title="Trazer para hoje">${lbl}</button>`;
+    const T = (list, btn) => list.map(x => taskIt(x.k, x.t, today, btn && !x.t.done ? btn(x) : '')).join('');
 
-    const nToday = tToday.length + gToday.length + eToday.length + vToday.length;
-    const nLate = lateTasks.length + lateGoals.length;
-    const nAhead = ahead.length + readyGoals.length;
-    const kpi = (cls, n, l, sub) => `<div class="tl-kpi ${cls}"><div class="tl-kpi-n">${n}</div><div class="tl-kpi-l">${l}</div>${sub?`<div class="tl-kpi-s">${sub}</div>`:''}</div>`;
-    const sec = (cls, t, n, body, empty) => `<section class="tl-sec ${cls}"><div class="tl-sec-hd"><span>${t}</span><b>${n}</b></div><div class="tl-sec-b">${body || `<div class="tl-empty">${empty}</div>`}</div></section>`;
+    // HOJE
+    const tToday = tasksOf(k => k === today);
+    const gToday = open.filter(g => g.deadline === today);
+    const oToday = events.filter(e => e.date === today).map(evIt).concat(trips.filter(v => v.dataIni === today).map(v => tripIt(v, 'Viagem começa hoje')));
+    // ATRASADO
+    const tLate = tasksOf(k => k < today).filter(x => !x.t.done).reverse();
+    const gLate = open.filter(g => g.deadline && g.deadline < today).sort((a,b) => a.deadline.localeCompare(b.deadline));
+    // PRÓXIMOS 7 DIAS
+    const end7 = addDays(today, 7);
+    const tNext = tasksOf(k => k > today && k <= end7);
+    const gNext = open.filter(g => g.deadline && g.deadline > today && g.deadline <= end7).sort((a,b) => a.deadline.localeCompare(b.deadline));
+    const oNext = events.filter(e => e.date > today && e.date <= end7).sort((a,b)=>a.date.localeCompare(b.date)).map(e => evIt(e).replace('Evento', 'Evento · ' + short(e.date)))
+      .concat(trips.filter(v => v.dataIni > today && v.dataIni <= end7).map(v => tripIt(v, 'Viagem começa ' + short(v.dataIni))));
+    // DÁ PARA ADIANTAR: tarefas de dias futuros + missões liberadas (degrau anterior concluído) ainda em 0%
+    const tAhead = tasksOf(k => k > today).filter(x => !x.t.done);
+    const gAhead = open.filter(g => D.ready(g) && D.gPct(g) === 0 && (!g.deadline || g.deadline > today))
+      .sort((a,b) => (a.deadline||'9999').localeCompare(b.deadline||'9999')).slice(0, 8);
+
+    const tDone = tToday.filter(x => x.t.done).length;
+    const grp = (ic, label, n, html, empty) => `<div class="tl-grp-l"><div class="tl-grp-hd"><span>${ic} ${label}</span><b>${n}</b></div>${html || `<div class="tl-empty sm">${empty}</div>`}</div>`;
+    const sec = (cls, t, groups) => `<section class="tl-sec ${cls}"><div class="tl-sec-hd"><span>${t}</span></div><div class="tl-sec-b">${groups}</div></section>`;
+    const kpi = (cls, n, l, sub) => `<div class="tl-kpi ${cls}"><div class="tl-kpi-n">${n}</div><div class="tl-kpi-l">${l}</div><div class="tl-kpi-s">${sub}</div></div>`;
+    const split = (nt, ng) => `${nt} ${nt===1?'tarefa':'tarefas'} · ${ng} ${ng===1?'missão':'missões'}`;
     return `
       <div class="tl-kpis">
-        ${kpi('k-today', tToday.length?`${tDone}/${tToday.length}`:nToday, 'Hoje', tToday.length?'tarefas feitas':'itens')}
-        ${kpi('k-late', nLate, 'Atrasado', nLate?'precisa de atenção':'tudo em dia')}
-        ${kpi('k-next', nNext, 'Próximos 7 dias', '')}
-        ${kpi('k-ahead', nAhead, 'Dá para adiantar', '')}
+        ${kpi('k-today', tToday.length ? `${tDone}/${tToday.length}` : 0, 'Hoje', `tarefas feitas · ${gToday.length} ${gToday.length===1?'missão vence':'missões vencem'}`)}
+        ${kpi('k-late', tLate.length + gLate.length, 'Atrasado', split(tLate.length, gLate.length))}
+        ${kpi('k-next', tNext.length + gNext.length, 'Próximos 7 dias', split(tNext.length, gNext.length))}
+        ${kpi('k-ahead', tAhead.length + gAhead.length, 'Dá para adiantar', split(tAhead.length, gAhead.length))}
       </div>
       <div class="tl-cols">
-        ${sec('s-today', '☀️ Hoje', nToday,
-          tToday.map(t => taskIt(today, t, today)).join('') + gToday.map(g => goalIt(g, D, 'vence hoje')).join('') + eToday.map(evIt).join('') + vToday.map(v => tripIt(v, 'Viagem começa hoje')).join(''),
-          'Nada marcado para hoje. Planeje no <strong onclick="goto(\'backlog\')">Registro</strong>.')}
-        ${sec('s-late', '⏰ Atrasado', nLate,
-          lateGoals.map(g => goalIt(g, D, `<span class="tl-late">${diff(g.deadline, today)} ${diff(g.deadline, today)===1?'dia':'dias'} de atraso</span>`)).join('') +
-          lateTasks.slice(-20).reverse().map(x => taskIt(x.k, x.t, today, `<button class="tl-act" onclick="tlMoveTask('${x.k}','${x.t.id}','${today}')" title="Trazer para hoje">↗ hoje</button>`)).join(''),
-          'Nada atrasado. 👏')}
-        ${sec('s-next', '📆 Próximos 7 dias', nNext, days.join(''), 'Semana livre por enquanto.')}
-        ${sec('s-ahead', '⚡ Dá para adiantar', nAhead, aheadHtml, 'Nada para adiantar agora.')}
+        ${sec('s-today', '☀️ Hoje',
+          grp('📋', 'Tarefas', tToday.length, T(tToday), 'Nenhuma tarefa para hoje. Planeje no <strong onclick="goto(\'backlog\')">Registro</strong>.') +
+          grp('🎯', 'Missões que vencem hoje', gToday.length, gToday.map(g => goalIt(g, D, 'vence hoje')).join(''), 'Nenhuma missão vence hoje.') +
+          (oToday.length ? grp('📌', 'Eventos', oToday.length, oToday.join(''), '') : ''))}
+        ${sec('s-late', '⏰ Atrasado',
+          grp('📋', 'Tarefas', tLate.length, T(tLate.slice(0, 25), x => todayBtn(x, '↗ hoje')), 'Nenhuma tarefa atrasada. 👏') +
+          grp('🎯', 'Missões', gLate.length, gLate.map(g => goalIt(g, D, `<span class="tl-late">${diff(g.deadline, today)} ${diff(g.deadline, today)===1?'dia':'dias'} de atraso</span>`)).join(''), 'Nenhuma missão atrasada. 👏'))}
+        ${sec('s-next', '📆 Próximos 7 dias',
+          grp('📋', 'Tarefas', tNext.length, T(tNext, x => todayBtn(x, '↙ hoje')), 'Nenhuma tarefa planejada.') +
+          grp('🎯', 'Missões com prazo', gNext.length, gNext.map(g => goalIt(g, D)).join(''), 'Nenhum prazo de missão.') +
+          (oNext.length ? grp('📌', 'Eventos e viagens', oNext.length, oNext.join(''), '') : ''))}
+        ${sec('s-ahead', '⚡ Dá para adiantar',
+          grp('📋', 'Tarefas futuras', tAhead.length, T(tAhead.slice(0, 15), x => todayBtn(x, '↙ fazer hoje')), 'Nenhuma tarefa futura.') +
+          grp('🎯', 'Missões prontas para começar', gAhead.length, gAhead.map(g => goalIt(g, D, 'pronta para começar')).join(''), 'Nenhuma missão parada.'))}
       </div>`;
   }
 
@@ -12036,6 +12043,14 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
         row(g.name||'(sem nome)', `${st} · ${short(g.deadline)}${prev?' · depois de '+esc(prev.name||''):''}`, late?'row-late':'', bar);
       });
     });
+    // tarefas do Registro: um marcador por dia (verde = tudo feito, vermelho = ficou pendente, rosa = planejado)
+    const tk = Object.keys(D.tasksByDay).filter(k => inRange(k) && (D.tasksByDay[k]||[]).length).sort();
+    if (tk.length){
+      const dots = tk.map(k => { const a = D.tasksByDay[k], n = a.length, d = a.filter(t => t.done).length;
+        const st = d === n ? 'ok' : (k < today ? 'late' : 'plan');
+        return `<span class="tl-tdot ${st}" style="left:${X(k)}%" title="${short(k)} · ${d}/${n} tarefas feitas" onclick="regOpenDay('${k}')">${n}</span>`; }).join('');
+      rows.unshift(`<div class="tl-grp g-task"><span>Tarefas</span></div>`,
+        `<div class="tl-row"><div class="tl-lbl"><div class="tl-lbl-t">Tarefas por dia</div><div class="tl-lbl-s">${tk.length} ${tk.length===1?'dia':'dias'} · clique para abrir</div></div><div class="tl-track">${dots}</div></div>`); }
     // viagens
     const tr = trips.filter(v => v.dataIni || v.dataFim);
     if (tr.length){ rows.push(`<div class="tl-grp g-trip"><span>Viagens</span></div>`);
@@ -12048,7 +12063,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
     if (ms.length){ rows.push(`<div class="tl-grp g-ms"><span>Marcos</span></div>`);
       row('Eventos e bens', `${ms.length} ${ms.length===1?'marco':'marcos'}`, '', ms.filter(m => inRange(m.k)).map(m => `<span class="tl-pin" style="left:${X(m.k)}%" title="${esc(m.t)} · ${short(m.k)}">${m.ic}</span>`).join('')); }
     if (!rows.length) return `<div class="tl-empty tl-gantt-empty">Coloque prazos nas missões (em Metas) para elas aparecerem na linha do tempo.</div>`;
-    return `<div class="tl-gantt"><div class="tl-gantt-in">
+    return `<div class="tl-gantt"><div class="tl-gantt-in" style="--tl-w:${span*22}px">
         <div class="tl-row tl-axis"><div class="tl-lbl"></div><div class="tl-track">${ticks}</div></div>
         <div class="tl-body">${rows.join('')}<div class="tl-overlay"><div class="tl-lbl"></div><div class="tl-track">${todayLine}</div></div></div>
       </div></div>`;
@@ -12082,9 +12097,9 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 .tl-kpi.k-today{border-color:rgba(255,63,210,.45)}.tl-kpi.k-today .tl-kpi-n{color:#ff8ae2}
 .tl-kpi.k-late .tl-kpi-n{color:#ff5c7a}.tl-kpi.k-next .tl-kpi-n{color:#b98cff}.tl-kpi.k-ahead .tl-kpi-n{color:#1fe0b0}
 .tl-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.tl-sec{border:1px solid var(--gs-border);border-radius:14px;background:rgba(22,7,38,.92);overflow:hidden;display:flex;flex-direction:column;max-height:430px}
+.tl-sec{border:1px solid var(--gs-border);border-radius:14px;background:rgba(22,7,38,.92);overflow:hidden;display:flex;flex-direction:column;max-height:520px}
 .tl-sec-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-family:var(--font-hud);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text)}
-.tl-sec-hd b{font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--gs-text-2)}
+.tl-sec-hd b{display:none}
 .tl-sec.s-late .tl-sec-hd{color:#ff8fa3}.tl-sec.s-late .tl-sec-hd b{background:rgba(255,92,122,.16);color:#ff5c7a}
 .tl-sec.s-today .tl-sec-hd b{background:rgba(255,63,210,.18);color:#ff8ae2}
 .tl-sec.s-ahead .tl-sec-hd b{background:rgba(31,224,176,.14);color:#1fe0b0}
@@ -12108,6 +12123,17 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 .tl-act{flex:none;font:inherit;font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,63,210,.4);background:rgba(255,63,210,.1);color:#ff8ae2;cursor:pointer;white-space:nowrap}
 .tl-act:hover{background:rgba(255,63,210,.22);color:#fff}
 .tl-day{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.tl-grp-l{display:flex;flex-direction:column;gap:6px}
+.tl-grp-l + .tl-grp-l{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.08)}
+.tl-grp-hd{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gs-text-2);padding:2px 2px}
+.tl-grp-hd b{font-family:var(--font-mono);font-size:11px;color:var(--gs-text-3)}
+.tl-empty.sm{padding:4px 2px;font-size:12px}
+.tl-tk-goal{color:#ffcf8a}
+.tl-grp.g-task{--cc:#1fe0b0}
+.tl-tdot{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:20px;height:20px;padding:0 5px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:700;cursor:pointer;color:#10062a}
+.tl-tdot.ok{background:#1fe0b0;box-shadow:0 0 6px rgba(31,224,176,.7)}
+.tl-tdot.late{background:#ff5c7a;color:#fff;box-shadow:0 0 6px rgba(255,92,122,.7)}
+.tl-tdot.plan{background:#ff8ae2;box-shadow:0 0 6px rgba(255,63,210,.6)}
 .tl-day-hd{font-family:var(--font-hud);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gs-text-2);padding:4px 2px 0}
 .tl-day-hd small{font-family:var(--font-mono);font-weight:400;color:var(--gs-text-3);margin-left:6px}
 /* linha do tempo */
@@ -12118,7 +12144,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 .tl-gantt-hd span{font-family:var(--font-hud);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text)}
 .tl-gantt-hd small{font-family:var(--font-mono);font-size:10.5px;color:var(--gs-text-3)}
 .tl-gantt{border:1px solid var(--gs-border);border-radius:14px;background:rgba(18,6,30,.94);overflow-x:auto}
-.tl-gantt-in{min-width:880px;position:relative}
+.tl-gantt-in{min-width:max(880px, calc(200px + var(--tl-w, 680px)));position:relative}
 .tl-body{position:relative}
 .tl-row{display:grid;grid-template-columns:200px 1fr;align-items:center;min-height:40px;border-bottom:1px solid rgba(255,255,255,.04)}
 .tl-lbl{position:sticky;left:0;z-index:3;padding:6px 12px;background:rgba(20,7,34,.98);border-right:1px solid rgba(255,255,255,.06);height:100%;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -12132,7 +12158,8 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 .tl-mo{position:absolute;top:8px;transform:translateX(4px);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gs-text-2);white-space:nowrap}
 .tl-mo::before{content:'';position:absolute;left:-4px;top:-8px;height:30px;border-left:1px solid rgba(255,255,255,.14)}
 .tl-wk{position:absolute;bottom:0;height:6px;border-left:1px solid rgba(255,255,255,.12)}
-.tl-grp{padding:10px 12px 6px;font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cc,#b98cff);border-bottom:1px solid rgba(255,255,255,.04);position:sticky;left:0}
+.tl-grp{padding:10px 12px 6px;font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cc,#b98cff);border-bottom:1px solid rgba(255,255,255,.04)}
+.tl-grp span{position:sticky;left:12px}
 .tl-grp.cat-ib{--cc:var(--gcat-ib,#8a6cff)}.tl-grp.cat-en{--cc:var(--gcat-en,#9b7edb)}.tl-grp.cat-ol{--cc:var(--gcat-ol,#4f9d7b)}.tl-grp.cat-sq{--cc:var(--gcat-sq,#c8923e)}.tl-grp.g-trip{--cc:#22d3ee}.tl-grp.g-ms{--cc:#ffb347}
 .tl-bar{position:absolute;top:50%;transform:translateY(-50%);height:20px;border-radius:6px;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--cc,#b98cff) 26%,transparent);border:1px solid color-mix(in srgb,var(--cc,#b98cff) 70%,transparent);min-width:8px}
 .tl-bar.cat-ib{--cc:var(--gcat-ib,#8a6cff)}.tl-bar.cat-en{--cc:var(--gcat-en,#9b7edb)}.tl-bar.cat-ol{--cc:var(--gcat-ol,#4f9d7b)}.tl-bar.cat-sq{--cc:var(--gcat-sq,#c8923e)}.tl-bar.g-trip{--cc:#22d3ee}
@@ -12143,7 +12170,8 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 .tl-ms{position:absolute;top:50%;width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg);background:#ffb347;box-shadow:0 0 6px rgba(255,179,71,.8);pointer-events:none}
 .tl-ms.is-done{background:#1fe0b0;box-shadow:0 0 6px rgba(31,224,176,.8)}.tl-ms.is-late{background:#ff5c7a;box-shadow:0 0 6px rgba(255,92,122,.8)}
 .tl-pin{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:15px;cursor:default;filter:drop-shadow(0 0 4px rgba(255,179,71,.6))}
-.tl-overlay{position:absolute;inset:0;display:grid;grid-template-columns:200px 1fr;pointer-events:none}
+.tl-overlay{position:absolute;inset:0;display:grid;grid-template-columns:200px 1fr;pointer-events:none;z-index:1}
+.tl-bar,.tl-ms,.tl-pin,.tl-tdot{z-index:2}
 .tl-overlay .tl-lbl{visibility:hidden}
 .tl-now{position:absolute;top:0;bottom:0;border-left:2px solid #ff3fd2;box-shadow:0 0 10px rgba(255,63,210,.8)}
 .tl-now em{position:absolute;top:-1px;left:4px;font-style:normal;font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:#ff8ae2;background:rgba(14,4,24,.9);padding:1px 4px;border-radius:4px}
@@ -12154,7 +12182,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
   .tl-sec{max-height:none}
 }
 @media(max-width:760px){
-  .tl-gantt-in{min-width:720px}
+  .tl-gantt-in{min-width:calc(130px + var(--tl-w, 600px))}
   .tl-row,.tl-overlay{grid-template-columns:130px 1fr}
   .tl-kpi{padding:12px}
   .tl-kpi-n{font-size:20px}
@@ -13033,10 +13061,33 @@ body.is-mobile .ndt-add>.btn{width:100%}
   function dtWrite(dateKey, arr){ const s=LS.daytasks.get(); if(arr && arr.length) s[dateKey]=arr; else delete s[dateKey]; LS.daytasks.set(s); }
   window.dtAdd = function(dateKey, title){ const arr=window.dtGet(dateKey).slice(); arr.push({id:uid(),title:title,done:false,xp:0,doneAt:null,goalId:''}); dtWrite(dateKey,arr); dtRefresh(); };
   window.dtAddFromInput = function(dateKey, inp){ const v=(inp.value||'').trim(); if(!v) return; window.dtAdd(dateKey, v); inp.value=''; setTimeout(()=>{ const el=document.querySelector('[data-dtadd="'+dateKey+'"]'); if(el) el.focus(); },30); };
-  window.dtToggle = function(dateKey, id){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.done=!t.done; t.doneAt=t.done?nowISO():null; dtWrite(dateKey,arr); if(t.done && (parseInt(t.xp)||0)>0) xpPulse(parseInt(t.xp)||0); dtRefresh(); };
-  window.dtSetTitle = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.title=val; dtWrite(dateKey,arr); };
+  window.dtToggle = function(dateKey, id){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.done=!t.done; t.doneAt=t.done?nowISO():null; dtWrite(dateKey,arr); dtSyncBacklog(dateKey,t); if(t.done && (parseInt(t.xp)||0)>0) xpPulse(parseInt(t.xp)||0); if(t.done && t.goalId){ try{ toast('🎯 Registrado na missão'); }catch(e){} } dtRefresh(); };
+  window.dtSetTitle = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.title=val; dtWrite(dateKey,arr); if(t.done) dtSyncBacklog(dateKey,t); };
   window.dtSetXP = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.xp=Math.max(0,parseInt(val)||0); dtWrite(dateKey,arr); dtRefresh(); };
-  window.dtDel = function(dateKey, id){ const arr=window.dtGet(dateKey).filter(x=>x.id!==id); dtWrite(dateKey,arr); dtRefresh(); };
+  window.dtDel = function(dateKey, id){ const arr=window.dtGet(dateKey).filter(x=>x.id!==id); dtWrite(dateKey,arr); dtSyncBacklog(dateKey,{id:id,done:false}); dtRefresh(); };
+  // ---- Tarefa ligada a uma missão: ao concluir, entra sozinha no backlog (registro que soma na missão) ----
+  // A entrada automática leva fromTask = id da tarefa; desmarcar, desligar ou apagar a tarefa remove a entrada.
+  function dtSyncBacklog(dateKey, t){
+    try{
+      const bl = LS.backlog.get(); const i = bl.findIndex(e => e.fromTask === t.id);
+      if (t.done && t.goalId){
+        const prev = i >= 0 ? bl[i] : null;
+        const entry = { id: prev ? prev.id : uid(), date: dateKey, goalId: t.goalId, amount: Math.max(0, parseFloat(t.qty) || 1), notes: '✓ ' + (t.title || 'Tarefa'), fromTask: t.id };
+        if (prev) bl[i] = entry; else bl.push(entry);
+      } else if (i >= 0) bl.splice(i, 1); else return;
+      LS.backlog.set(bl);
+    }catch(e){ console.warn('dtSyncBacklog', e); }
+  }
+  window.dtSyncBacklog = dtSyncBacklog;
+  window.dtSetGoal = function(dateKey, id, goalId){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.goalId=goalId||''; if(!t.qty) t.qty=1; dtWrite(dateKey,arr); dtSyncBacklog(dateKey,t); dtRefresh(); };
+  window.dtSetQty = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.qty=Math.max(0, parseFloat(String(val).replace(',','.'))||1); dtWrite(dateKey,arr); dtSyncBacklog(dateKey,t); dtRefresh(); };
+  // Seletor de missão (vertentes como grupos; missões concluídas só aparecem se já estiverem ligadas)
+  window.dtGoalPicker = function(dateKey, t){
+    const goals = LS.goals.get();
+    const opts = CATS.map(c => { const gs = goals.filter(g => g.category === c.key && (!isGoalDone(g) || g.id === t.goalId));
+      return gs.length ? `<optgroup label="${esc(c.key)}">${gs.map(g => `<option value="${g.id}" ${t.goalId===g.id?'selected':''}>${esc(g.name||'(sem nome)')}</option>`).join('')}</optgroup>` : ''; }).join('');
+    return `<span class="tk-link ${t.goalId?'on':''}"><span class="tk-link-ic">🎯</span><select onchange="dtSetGoal('${dateKey}','${t.id}',this.value)" title="Ligar a uma missão: ao concluir, entra no backlog"><option value="">sem missão</option>${opts}</select>${t.goalId?`<span class="tk-qty" title="Quanto soma na missão ao concluir">+<input type="number" min="0" step="any" value="${t.qty||1}" onchange="dtSetQty('${dateKey}','${t.id}',this.value)"></span>`:''}</span>`;
+  };
 
   // ---- XP das tarefas concluídas (recomputado do estado → sem dupla contagem) ----
   window.xpFromTasks = function(){
@@ -13793,7 +13844,8 @@ body.is-mobile .ndt-add>.btn{width:100%}
       <div class="ndt-xp"><input type="number" min="0" class="ndt-xp-inp" value="${parseInt(t.xp)||0}" title="XP da tarefa" onchange="dtSetXP('${key}','${t.id}',this.value)"><span>XP</span></div>
       <button class="ndt-subbtn" title="Micro-atividades" onclick="xpToggleExpand('${t.id}')">＋◦</button>
       <button class="ndt-del" title="Remover" onclick="dtDel('${key}','${t.id}')">✕</button>
-    </div>`;
+    </div>
+    <div class="ndt-linkrow">${window.dtGoalPicker?dtGoalPicker(key,t):''}</div>`;
     if(exp){
       row+=`<div class="ndt-subs">${subs.map(su=>subRow(key,t.id,su)).join('')}
         <div class="ndt-sub-add"><input class="ndt-sub-addinp" placeholder="+ micro-atividade (Enter)" onkeydown="if(event.key==='Enter'){dtSubAddInput('${key}','${t.id}',this)}"><button class="btn btn-g" onclick="dtSubAddInput('${key}','${t.id}',this.previousElementSibling)">＋</button></div>
@@ -13854,6 +13906,9 @@ body.is-mobile .ndt-add>.btn{width:100%}
     return { tasks, done, entries, hasNote: !!(n.general && n.general.trim()), general: n.general||'' };
   }
   window.regWeek = function(dir){ regWeekOff = dir===0 ? 0 : regWeekOff + dir; if(dir===0) regSel = regToday(); renderBacklog(); };
+  window.regOpenDay = function(key){ // abre o Registro já com o dia escolhido ampliado
+    const d = new Date(key+'T12:00:00'); d.setDate(d.getDate() + (d.getDay()===0 ? -6 : 1-d.getDay())); d.setHours(0,0,0,0);
+    regSel = key; regWeekOff = Math.round((d - weekStart(0)) / (7*864e5)); goto('backlog'); };
   window.regSelect = function(key){ regSel = (key && regSel!==key) ? key : null; renderBacklog();
     if(regSel){ requestAnimationFrame(()=>{ const el=document.getElementById('reg-day'); if(el && el.getBoundingClientRect().top > innerHeight*0.6) el.scrollIntoView({behavior:'smooth',block:'start'}); }); } };
   window.regNewEntry = function(key){
@@ -13902,8 +13957,8 @@ body.is-mobile .ndt-add>.btn{width:100%}
     const weekKey = (typeof weekKeyOf==='function') ? weekKeyOf(key) : key;
     const weekTxt = (typeof wnGet==='function') ? wnGet(weekKey) : '';
     const doneList = [
-      ...x.done.map(t=>`<div class="reg-done-it"><span class="reg-done-ic">✓</span><span class="reg-done-t">${esct(t.title||'Tarefa')}</span>${(parseInt(t.xp)||0)>0?`<span class="reg-done-q">+${parseInt(t.xp)} XP</span>`:''}</div>`),
-      ...x.entries.map(e=>{ const g=goalMap[e.goalId]; return `<div class="reg-done-it is-entry" onclick="editBacklog('${e.id}')" title="Editar"><span class="reg-done-ic">◆</span><span class="reg-done-t">${g?esct(g.name||'(sem nome)'):'meta removida'}${e.notes?`<small>${esct(e.notes)}</small>`:''}</span><span class="reg-done-q">${esct(String(e.amount))}</span></div>`; })
+      ...x.done.filter(t=>!(t.goalId && x.entries.some(e=>e.fromTask===t.id))).map(t=>`<div class="reg-done-it"><span class="reg-done-ic">✓</span><span class="reg-done-t">${esct(t.title||'Tarefa')}</span>${(parseInt(t.xp)||0)>0?`<span class="reg-done-q">+${parseInt(t.xp)} XP</span>`:''}</div>`),
+      ...x.entries.map(e=>{ const g=goalMap[e.goalId]; return `<div class="reg-done-it is-entry" onclick="editBacklog('${e.id}')" title="Editar"><span class="reg-done-ic">◆</span><span class="reg-done-t">${g?esct(g.name||'(sem nome)'):'missão removida'}${e.notes?`<small>${esct(e.notes)}${e.fromTask?' · automático':''}</small>`:''}</span><span class="reg-done-q">${esct(String(e.amount))}</span></div>`; })
     ].join('') || `<div class="reg-empty">Nada feito ${key>today?'ainda':'neste dia'}.</div>`;
     return `<div class="reg-detail">
       <div class="reg-detail-hd">
@@ -13920,7 +13975,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
         <div class="reg-col">
           <div class="reg-col-hd">✅ Feito</div>
           <div class="reg-done">${doneList}</div>
-          <button class="btn btn-g reg-entry-btn" onclick="regNewEntry('${key}')">+ Registrar em uma meta</button>
+          <button class="btn btn-g reg-entry-btn" onclick="regNewEntry('${key}')">+ Registrar em uma missão</button>
         </div>
       </div>
       <div class="reg-notes">
@@ -13939,11 +13994,12 @@ body.is-mobile .ndt-add>.btn{width:100%}
       return `<tr class="reg-plan-row ${t.done?'done':''}">
         <td><button class="ndt-check" onclick="dtToggle('${key}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button></td>
         <td><input class="reg-plan-title" value="${esct(t.title)}" onchange="dtSetTitle('${key}','${t.id}',this.value)">${subs.length?`<span class="reg-plan-subs">◦ ${sd}/${subs.length}</span>`:''}</td>
+        <td class="reg-plan-goal">${dtGoalPicker(key,t)}</td>
         <td style="text-align:right"><input type="number" min="0" class="reg-plan-xp" value="${parseInt(t.xp)||0}" onchange="dtSetXP('${key}','${t.id}',this.value)"> <span class="reg-plan-xpu">XP</span></td>
         <td><span class="reg-st ${t.done?'ok':''}">${t.done?'Feito':'Pendente'}</span></td>
         <td class="bl-actions"><button class="bl-ic bl-ic-d" title="Remover" onclick="dtDel('${key}','${t.id}')">✕</button></td>
       </tr>`;
-    }).join('') || `<tr><td colspan="5" class="empty">Nada planejado para hoje. Adicione abaixo.</td></tr>`;
+    }).join('') || `<tr><td colspan="6" class="empty">Nada planejado para hoje. Adicione abaixo.</td></tr>`;
     const done = tasks.filter(t=>t.done).length;
     return { rows, sum: tasks.length ? `${done}/${tasks.length} feitas` : '', key };
   }
@@ -14487,8 +14543,8 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   #reg-day .ndt-xp-inp{width:40px !important;padding:4px 2px !important;font-size:12px !important}
   #reg-day .ndt-xp span,#reg-day .ndt-subbtn{display:none !important}
   #reg-day .ndt-title{font-size:13px !important;min-width:0 !important}
-  .reg-plan-tbl th:nth-child(4),.reg-plan-tbl td:nth-child(4),.reg-plan-xpu{display:none}
-  .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3){width:56px !important}
+  .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3),.reg-plan-tbl th:nth-child(5),.reg-plan-tbl td:nth-child(5),.reg-plan-xpu{display:none}
+  .reg-plan-tbl th:nth-child(4),.reg-plan-tbl td:nth-child(4){width:56px !important}
   .reg-plan-xp{width:44px !important}
   .reg-sec-hd{flex-wrap:wrap;row-gap:4px}
 }
@@ -14597,6 +14653,17 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   .ach-ch > .ach-br{padding:0 3px 20px}
   .ach-hd{padding:14px 12px}
 }
+/* Registro · ligação tarefa → missão */
+.tk-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
+.tk-link.on{border-style:solid;border-color:rgba(255,179,71,.45);background:rgba(255,179,71,.08)}
+.tk-link-ic{font-size:12px;opacity:.55}.tk-link.on .tk-link-ic{opacity:1}
+.tk-link select{background:transparent !important;border:none !important;color:var(--gs-text-2) !important;font-size:12px !important;padding:2px 0 !important;max-width:190px;min-width:0;cursor:pointer;box-shadow:none !important}
+.tk-link.on select{color:#ffcf8a !important;font-weight:600}
+.tk-link select option,.tk-link select optgroup{background:#1b0b2c;color:#eee}
+.tk-qty{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:11px;color:#ffb347}
+.tk-qty input{width:42px !important;padding:2px 4px !important;font-size:11px !important;text-align:center;margin-left:2px}
+.ndt-linkrow{padding:0 0 4px 40px;margin-top:-2px}
+.reg-plan-goal{min-width:0}
 /* Finanças · Planos (bens + viagens) */
 .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .pl-chips,.pl-adds{display:flex;gap:8px;flex-wrap:wrap}
