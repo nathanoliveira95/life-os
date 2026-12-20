@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.9.0  ◉ ONLINE";
+  content:"v2.10.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5376,8 +5376,8 @@ return new Promise(function(res,rej){
 
   <!-- GOALS COMPLETADOS -->
   <div class="page" id="page-completed">
-    <div class="ph"><h1>Metas concluídas</h1><p>Missões e objetivos que chegaram a 100%</p></div>
-    <div id="completed-cols" class="goal-cols"></div>
+    <div class="ph"><h1>Conquistas</h1><p>O que você concluiu brilha; o que ainda falta fica em cinza</p></div>
+    <div id="completed-cols"></div>
   </div>
 
   <!-- NOTE DIÁRIO (visão de um dia por vez) -->
@@ -5460,7 +5460,7 @@ return new Promise(function(res,rej){
 
   <!-- 100 TASKS -->
   <div class="page" id="page-tasks100">
-    <div class="ph"><h1>Desafios</h1><p>Seus desafios pessoais, um por ficha</p></div>
+    <div class="ph"><h1>Desafios</h1><p>100 desafios, faça épico</p></div>
     <div class="flex ai g8 mb16" style="flex-wrap:wrap">
       <button class="btn btn-p" onclick="openT100Modal()">+ Novo desafio</button>
       <span style="margin-left:auto;font-size:13px;color:var(--text2)">
@@ -7047,37 +7047,107 @@ function gcard(g, slug, isCompleted) {
    GOALS COMPLETADOS
    ========================================= */
 function renderCompleted() {
-  const goals = LS.goals.get().filter(g => isGoalDone(g));
+  // Árvore de conquistas: Categoria → Objetivos → Missões (ligadas pelo objIdx).
+  // Concluído = brilhante; ainda não concluído = cinza. Mesmas regras de antes:
+  // missão concluída = isGoalDone(); objetivo concluído = progresso ≥ 100%.
+  const host = document.getElementById('completed-cols'); if (!host) return;
+  const goalsAll = LS.goals.get();
   const objsAll = LS.objectives.get() || {};
-  // Objetivos concluídos (progresso ≥ 100) por categoria
-  const compObjs = {};
-  CATS.forEach(c => {
-    const done = [];
-    normalizeObjectives(objsAll[c.key]).forEach((o, idx) => {
-      if (o.txt && o.txt.trim() && (parseInt(o.progress) || 0) >= 100) done.push({ idx, obj:o });
+  const ICON = { 'Investment Banking':'💼', 'English':'🗣️', 'Oliver':'⚡', 'Side Quests':'🗺️' };
+  const q = s => String(s).replace(/'/g, "\\'");
+  let total = 0, done = 0;
+
+  const node = (o) => `
+    <div class="ach-node ${o.done?'is-done':'is-locked'} kind-${o.kind}" onclick="${o.click}" title="${esc(o.name)}">
+      <div class="ach-tw"><div class="ach-tile">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : `<span class="ach-ic">${o.icon}</span>`}</div>${o.done&&o.kind!=='root'?'<span class="ach-ok">✓</span>':''}</div>
+      <div class="ach-lbl">
+        <div class="ach-name">${esc(o.name)}</div>
+        ${o.kind==='root' ? `<div class="ach-sub">${o.sub}</div>` :
+          o.done ? `<div class="ach-sub ach-sub-ok">Concluída${o.sub?' · '+o.sub:''}</div>` :
+          `<div class="ach-prog"><span style="width:${o.pct}%"></span></div><div class="ach-sub">${o.pct}%${o.sub?' · '+o.sub:''}</div>`}
+      </div>
+    </div>`;
+  const branch = (n, kids) => `<div class="ach-br ${n.done?'is-done':''}">${node(n)}${kids && kids.length ? `<div class="ach-ch">${kids.join('')}</div>` : ''}</div>`;
+
+  const misNode = (g) => {
+    const target = parseFloat(g.target) || 0, d = goalDone(g.id);
+    const pct = target > 0 ? Math.min(100, Math.round(d/target*100)) : 0;
+    const isDone = isGoalDone(g);
+    total++; if (isDone) done++;
+    return branch({ kind:'mis', done:isDone, name:g.name||'(sem nome)', icon:'🎯', img:g.image, pct,
+      sub: g.deadline ? fmtD(g.deadline) : '', click:`achOpenGoal('${g.id}')` });
+  };
+
+  const sections = CATS.map(cat => {
+    const objs = normalizeObjectives(objsAll[cat.key]);
+    const catGoals = goalsAll.filter(g => g.category === cat.key);
+    const used = new Set();
+    let catTotal0 = total, catDone0 = done;
+    const objBranches = [];
+    objs.forEach((o, idx) => {
+      if (!o.txt || !o.txt.trim()) return;
+      const kids = catGoals.filter(g => parseInt(g.objIdx) === idx);
+      kids.forEach(g => used.add(g.id));
+      const kidHtml = kids.map(misNode);
+      const isDone = (parseInt(o.progress)||0) >= 100;
+      total++; if (isDone) done++;
+      objBranches.push(branch({ kind:'obj', done:isDone, name:o.txt, icon:'◆', img:o.image, pct:parseInt(o.progress)||0,
+        sub: o.deadline ? fmtD(o.deadline) : '', click:`achOpenObj('${q(cat.key)}',${idx})` }, kidHtml));
     });
-    if (done.length) compObjs[c.key] = done;
-  });
-  const totalObjs = Object.values(compObjs).reduce((s,a)=>s+a.length, 0);
-  if (goals.length === 0 && totalObjs === 0) {
-    document.getElementById('completed-cols').innerHTML =
-      `<div class="empty" style="grid-column:1/-1">Nenhuma meta ou objetivo completado ainda. Conquiste 100% de uma <strong>missão</strong> ou de um <strong>objetivo</strong> e ele aparecerá aqui! 🏆</div>`;
+    const loose = catGoals.filter(g => !used.has(g.id)).map(misNode);
+    const kids = objBranches.concat(loose);
+    if (!kids.length) return '';
+    const cT = total - catTotal0, cD = done - catDone0;
+    const root = branch({ kind:'root', done: cD>0, name:cat.key, icon:ICON[cat.key]||'◆', sub:`${cD}/${cT} conquistas`, click:`goto('goals')` }, kids);
+    return `<section class="ach-cat ${cat.slug}"><div class="ach-scroll">${root}</div></section>`;
+  }).join('');
+
+  if (!sections) {
+    host.innerHTML = `<div class="ach-empty">Sua árvore aparece aqui. Crie objetivos e missões em <strong onclick="goto('goals')">Metas</strong> — o que você concluir acende. 🏆</div>`;
     return;
   }
-  document.getElementById('completed-cols').innerHTML = CATS.map(cat => {
-    const colGoals = goals.filter(g => g.category === cat.key);
-    const colObjs  = compObjs[cat.key] || [];
-    if (!colGoals.length && !colObjs.length) return '';
-    return `
-      <div class="goal-col ${cat.slug}">
-        <div class="goal-col-hd">
-          <span class="goal-col-title">${cat.key}</span>
-          <span class="goal-col-cnt">${colGoals.length + colObjs.length}</span>
+  const pctAll = total ? Math.round(done/total*100) : 0;
+  host.innerHTML = `
+    <div class="ach-board">
+      <div class="ach-hd">
+        <div class="ach-hd-l"><span class="ach-trophy">🏆</span><div><div class="ach-count"><b>${done}</b> de ${total} conquistas</div><div class="ach-bar"><span style="width:${pctAll}%"></span></div></div></div>
+        <div class="ach-legend"><span><i class="lg-on"></i>Concluída</span><span><i class="lg-off"></i>Em andamento</span><span><i class="lg-obj"></i>Objetivo</span></div>
+      </div>
+      ${sections}
+    </div>`;
+}
+
+// Detalhe de uma conquista (missão)
+function achOpenGoal(id) {
+  const g = LS.goals.get().find(x => x.id === id); if (!g) return;
+  const target = parseFloat(g.target) || 0, d = goalDone(g.id);
+  const pct = target > 0 ? Math.min(100, Math.round(d/target*100)) : 0;
+  const isDone = isGoalDone(g);
+  achModal({ kind:'Missão', name:g.name||'(sem nome)', cat:g.category, img:g.image, done:isDone,
+    lines:[`Progresso: <b>${d} / ${target||'—'}</b> (${pct}%)`, g.deadline?`Prazo: <b>${fmtD(g.deadline)}</b>`:''],
+    action: isDone ? `<button class="btn btn-g" onclick="closeMC();reopenGoal('${g.id}')">↩ Reabrir missão</button>` : `<button class="btn btn-p" onclick="closeMC();goto('goals')">Abrir em Metas</button>` });
+}
+// Detalhe de uma conquista (objetivo)
+function achOpenObj(catKey, idx) {
+  const o = normalizeObjectives((LS.objectives.get()||{})[catKey])[idx]; if (!o) return;
+  const isDone = (parseInt(o.progress)||0) >= 100;
+  achModal({ kind:'Objetivo', name:o.txt, cat:catKey, img:o.image, done:isDone,
+    lines:[`Progresso: <b>${parseInt(o.progress)||0}%</b>`, o.deadline?`Prazo: <b>${fmtD(o.deadline)}</b>`:''],
+    action: isDone ? `<button class="btn btn-g" onclick="closeMC();reopenObjective('${String(catKey).replace(/'/g,"\\'")}',${idx})">↩ Reabrir objetivo</button>` : `<button class="btn btn-p" onclick="closeMC();goto('goals')">Abrir em Metas</button>` });
+}
+function achModal(m) {
+  document.getElementById('mc').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)closeMC()">
+      <div class="modal ach-modal ${m.done?'is-done':''}">
+        <div class="ach-modal-top">
+          <div class="ach-tw"><div class="ach-tile">${m.img?`<img src="${esc(m.img)}" alt="">`:`<span class="ach-ic">${m.kind==='Objetivo'?'◆':'🎯'}</span>`}</div></div>
+          <div><div class="ach-modal-k">${m.kind} · ${esc(m.cat||'')}</div><h3 style="margin:4px 0 0">${esc(m.name)}</h3>
+            <div class="ach-modal-st">${m.done?'✓ Conquista desbloqueada':'Ainda não concluída'}</div></div>
         </div>
-        ${colObjs.map(x => ocardCompleted(cat, x.idx, x.obj)).join('')}
-        ${colGoals.map(g => gcard(g, cat.slug, true)).join('')}
-      </div>`;
-  }).join('');
+        <div class="ach-modal-lines">${m.lines.filter(Boolean).map(l=>`<div>${l}</div>`).join('')}</div>
+        <div class="mf"><button class="btn btn-g" onclick="closeMC()">Fechar</button>${m.action}</div>
+      </div>
+    </div>`;
 }
 
 // Card de um OBJETIVO concluído (read-only + reabrir)
@@ -9571,7 +9641,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.9.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.10.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -14119,6 +14189,113 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3){width:56px !important}
   .reg-plan-xp{width:44px !important}
   .reg-sec-hd{flex-wrap:wrap;row-gap:4px}
+}
+/* Conquistas · árvore (Categoria → Objetivos → Missões) */
+.ach-board{--ach-line:rgba(200,170,240,.22);border:1px solid var(--gs-border);border-radius:16px;overflow:hidden;
+  background:
+    radial-gradient(120% 60% at 50% 0%,rgba(255,63,210,.10),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),
+    linear-gradient(180deg,rgba(26,8,42,.97),rgba(12,4,22,.97));
+  box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.ach-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ach-hd-l{display:flex;align-items:center;gap:12px;min-width:240px;flex:1;max-width:460px}
+.ach-hd-l > div{flex:1}
+.ach-trophy{font-size:28px;filter:drop-shadow(0 0 10px rgba(255,179,71,.55))}
+.ach-count{font-family:var(--font-hud);font-size:13px;letter-spacing:.06em;color:var(--gs-text-2);margin-bottom:6px}
+.ach-count b{font-size:18px;color:#fff}
+.ach-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.ach-bar span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347);box-shadow:0 0 10px rgba(255,63,210,.6)}
+.ach-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--gs-text-3)}
+.ach-legend span{display:flex;align-items:center;gap:6px}
+.ach-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg-on{background:linear-gradient(135deg,#ff3fd2,#ffb347);box-shadow:0 0 8px rgba(255,63,210,.6)}
+.lg-off{background:#2a2233;border:1px solid rgba(255,255,255,.18)}
+.lg-obj{background:#2a2233;border:1px solid rgba(255,255,255,.3);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.ach-cat{padding:18px 20px;border-bottom:1px dashed rgba(255,255,255,.07);--cc:#ff3fd2}
+.ach-cat:last-child{border-bottom:none}
+.ach-cat.cat-ib{--cc:var(--gcat-ib,#8a6cff)}.ach-cat.cat-en{--cc:var(--gcat-en,#9b7edb)}.ach-cat.cat-ol{--cc:var(--gcat-ol,#4f9d7b)}.ach-cat.cat-sq{--cc:var(--gcat-sq,#c8923e)}
+.ach-scroll{overflow-x:auto;padding:4px 2px 6px}
+/* ramos e conectores */
+.ach-br{display:flex;align-items:center;position:relative}
+.ach-ch{display:flex;flex-direction:column;margin-left:26px;position:relative}
+.ach-ch::before{content:'';position:absolute;left:-26px;top:50%;width:26px;border-top:2px solid var(--ach-line)}
+.ach-ch > .ach-br{padding:7px 0 7px 26px}
+.ach-ch > .ach-br::before{content:'';position:absolute;left:0;top:50%;width:18px;border-top:2px solid var(--ach-line)}
+.ach-ch > .ach-br::after{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ach-line)}
+.ach-ch > .ach-br:first-child::after{top:50%}
+.ach-ch > .ach-br:last-child::after{bottom:50%}
+.ach-ch > .ach-br > .ach-node::before{content:'';position:absolute;left:-9px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-left:7px solid rgba(200,170,240,.4)}
+.ach-ch > .ach-br.is-done::before{border-top-color:#ff3fd2;box-shadow:0 0 8px rgba(255,63,210,.8)}
+.ach-ch > .ach-br.is-done > .ach-node::before{border-left-color:#ff3fd2;filter:drop-shadow(0 0 4px rgba(255,63,210,.9))}
+/* nós */
+.ach-node{position:relative;display:flex;align-items:center;gap:12px;width:232px;flex:none;padding:6px 10px 6px 6px;border-radius:12px;cursor:pointer;transition:background .15s}
+.ach-node:hover{background:rgba(255,255,255,.04)}
+.ach-tw{position:relative;flex:none}
+.ach-tile{position:relative;width:56px;height:56px;padding:2px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.14)}
+.ach-tile img,.ach-ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10px;background:#1b0b2c;object-fit:cover;font-size:24px;color:#fff}
+.kind-obj .ach-tile,.kind-obj .ach-tile img,.kind-obj .ach-ic{border-radius:0;clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%)}
+.kind-obj .ach-ic{font-size:22px;color:#ffb347}
+.ach-lbl{min-width:0;flex:1}
+.ach-name{font-size:13px;font-weight:600;line-height:1.3;color:var(--gs-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ach-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--gs-text-3);margin-top:3px;letter-spacing:.02em}
+.ach-prog{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.ach-prog span{display:block;height:100%;background:rgba(200,170,240,.45)}
+/* em andamento = cinza */
+.ach-node.is-locked .ach-tile{background:rgba(255,255,255,.12)}
+.ach-node.is-locked .ach-tile img,.ach-node.is-locked .ach-ic{filter:grayscale(1) brightness(.55);background:#1c1824}
+.ach-node.is-locked .ach-name{color:var(--gs-text-3)}
+/* concluída = brilhante */
+.ach-node.is-done .ach-tile{background:linear-gradient(135deg,#ff3fd2,#ffb347)}
+.ach-node.is-done .ach-tw{filter:drop-shadow(0 0 10px rgba(255,63,210,.65)) drop-shadow(0 0 3px rgba(255,179,71,.6))}
+.ach-node.is-done .ach-ic{background:radial-gradient(circle at 50% 35%,#4a1a5e,#22092f)}
+.ach-node.is-done .ach-name{color:#fff}
+.ach-sub-ok{color:#ffb347 !important}
+.ach-node.is-done .ach-tile::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%);animation:achShine 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes achShine{0%,60%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+.ach-ok{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#1a0526;background:linear-gradient(135deg,#ffb347,#ff3fd2);box-shadow:0 0 8px rgba(255,63,210,.8)}
+/* raiz (categoria) */
+.kind-root{width:200px}
+.kind-root .ach-tile{width:64px;height:64px;background:var(--cc) !important}
+.kind-root .ach-ic{font-size:28px;filter:none !important;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),#16081f) !important}
+.kind-root .ach-tw{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--cc) 70%,transparent)) !important}
+.kind-root .ach-name{font-family:var(--font-hud);font-size:14px;letter-spacing:.04em;color:var(--cc) !important;filter:brightness(1.35)}
+.kind-root .ach-tile::after{display:none}
+.ach-empty{padding:40px 24px;text-align:center;color:var(--gs-text-3);border:1px dashed var(--gs-border);border-radius:14px;background:rgba(16,5,28,.85)}
+.ach-empty strong{color:var(--vc-pink,#ff3fd2);cursor:pointer}
+/* detalhe */
+.ach-modal-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.ach-modal .ach-tile{width:68px;height:68px}
+.ach-modal.is-done .ach-tile{background:linear-gradient(135deg,#ff3fd2,#ffb347)}
+.ach-modal.is-done .ach-tw{filter:drop-shadow(0 0 12px rgba(255,63,210,.7))}
+.ach-modal:not(.is-done) .ach-tile img,.ach-modal:not(.is-done) .ach-ic{filter:grayscale(1) brightness(.6)}
+.ach-modal-k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text-3)}
+.ach-modal-st{font-size:12px;margin-top:6px;color:var(--gs-text-3)}
+.ach-modal.is-done .ach-modal-st{color:#ffb347}
+.ach-modal-lines{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--gs-text-2)}
+@media(prefers-reduced-motion:reduce){.ach-node.is-done .ach-tile::after{animation:none;display:none}}
+@media(max-width:760px){
+  .ach-cat{padding:14px 12px}
+  .ach-node{width:184px;gap:9px}
+  .kind-root{width:160px}
+  .ach-tile{width:46px;height:46px}
+  .kind-root .ach-tile{width:52px;height:52px}
+  .ach-ic{font-size:20px}
+  .ach-hd{padding:14px 12px}
+  /* no celular a árvore desce na vertical (sem rolagem lateral) */
+  .ach-scroll{overflow:visible;padding:0}
+  .ach-br{flex-direction:column;align-items:stretch}
+  .ach-node{width:auto;align-items:flex-start}
+  .ach-lbl{padding-top:2px}
+  .ach-ch{margin-left:28px}
+  .ach-ch::before{display:none}
+  .ach-ch > .ach-br{padding:6px 0 0 20px}
+  .ach-ch > .ach-br::before{top:35px;width:12px}
+  .ach-ch > .ach-br::after{top:0;bottom:0}
+  .ach-ch > .ach-br:first-child::after{top:-22px}
+  .ach-ch > .ach-br:last-child::after{bottom:auto;height:35px}
+  .ach-ch > .ach-br:first-child:last-child::after{height:57px}
+  .ach-ch > .ach-br > .ach-node::before{top:29px}
 }
 /* Gastos · limite do mês alinhado em uma linha */
 .ctrl-limit-row{display:flex;align-items:center;gap:12px;margin-left:auto}
