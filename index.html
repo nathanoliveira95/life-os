@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.11.0  ◉ ONLINE";
+  content:"v2.12.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5293,7 +5293,6 @@ return new Promise(function(res,rej){
     <div class="sb-item" data-p="calendar" data-g="agenda"><span class="ico">📅</span><span class="sep">|</span>Agenda</div>
     <div class="sb-item" data-p="saude" data-g="saude"><span class="ico">🏋️</span><span class="sep">|</span>Saúde</div>
     <div class="sb-item" data-p="controling" data-g="financas"><span class="ico">💰</span><span class="sep">|</span>Finanças</div>
-    <div class="sb-item" data-p="processos" data-g="trabalho"><span class="ico">💼</span><span class="sep">|</span>Trabalho</div>
   </nav>
 
   <!-- Rodapé: status de sync e botão de configuração -->
@@ -6057,7 +6056,6 @@ const NAV_AREAS = {
   agenda:   [['calendar','Agenda']],
   saude:    [['saude','Treino e Dieta'],['bodydash','Corpo']],
   financas: [['controling','Gastos'],['portfolio','Carteira'],['investbl','Lançamentos'],['assets','Patrimônio'],['viagens','Viagens']],
-  trabalho: [['processos','Entrevistas']],
   xp:       [['xp','XP']]
 };
 const PAGE_AREA = {}; Object.keys(NAV_AREAS).forEach(a => NAV_AREAS[a].forEach(p => PAGE_AREA[p[0]] = a));
@@ -6106,6 +6104,7 @@ applyMobileMode();
 
 function goto(page) {
   if (page === 'notediario') page = 'backlog'; // Diário foi incorporado ao Registro
+  if (page === 'processos') page = 'dashboard'; // aba Trabalho removida (dados de entrevistas continuam guardados)
   // ---- Transição cinematográfica (apenas visual, sem alterar lógica) ----
   try{
     if (curPage !== page){
@@ -9614,7 +9613,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.11.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.12.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
