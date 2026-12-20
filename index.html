@@ -5314,15 +5314,13 @@ return new Promise(function(res,rej){
   <!-- DASHBOARD -->
   <div class="page active" id="page-dashboard">
     <div id="dash-viewport">
-      <div class="ph"><h1>Hoje</h1><p>Seu dia em um lugar</p></div>
+      <div class="ph"><h1>Hoje</h1></div>
       <!-- 1 · Player HUD -->
       <div id="db-hud"></div>
       <!-- 2 · Objetivos (topo, carrossel) -->
       <div id="db-objectives"></div>
       <!-- 3 · Goals (abaixo, carrossel) -->
       <div id="db-goals"></div>
-      <!-- 4 · Tarefas do dia (Note Diário compacto) -->
-      <div id="db-today"></div>
       <!-- 5 · Heatmap de atividade diária -->
       <div id="dash-activity-heatmap" class="dah-wrap"></div>
       <!-- 6 · Info secundária (dieta / treino / notas) -->
@@ -5349,15 +5347,30 @@ return new Promise(function(res,rej){
 
   <!-- BACKLOG -->
   <div class="page" id="page-backlog">
-    <div class="ph"><h1>Registro do dia</h1><p>O que você fez em cada dia — soma direto nas metas</p></div>
-    <div class="bl-toolbar" id="backlog-toolbar"></div>
-    <div class="tw">
-      <table>
-        <thead><tr>
-          <th>Data</th><th>Categoria</th><th>Meta</th><th style="text-align:right">Quantidade</th><th>Notas</th><th></th>
-        </tr></thead>
-        <tbody id="backlog-body"></tbody>
-      </table>
+    <div class="ph"><h1>Registro</h1><p>Planeje o dia e registre o que foi feito</p></div>
+    <div id="reg-week" class="reg-week"></div>
+    <div id="reg-day" class="reg-day"></div>
+    <div class="reg-sec">
+      <div class="reg-sec-hd"><span class="reg-sec-t">📋 Esperado para hoje</span><span class="reg-sec-sub" id="reg-plan-sum"></span></div>
+      <div class="tw">
+        <table class="reg-plan-tbl">
+          <thead><tr><th style="width:48px"></th><th>Tarefa</th><th style="width:110px;text-align:right">XP</th><th style="width:110px">Status</th><th style="width:48px"></th></tr></thead>
+          <tbody id="reg-plan-body"></tbody>
+        </table>
+      </div>
+      <div class="ndt-add reg-plan-add" id="reg-plan-add"></div>
+    </div>
+    <div class="reg-sec">
+      <div class="reg-sec-hd"><span class="reg-sec-t">✅ Feito</span><span class="reg-sec-sub">tarefas concluídas e registros que somam nas metas</span></div>
+      <div class="bl-toolbar" id="backlog-toolbar"></div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>Data</th><th>Categoria</th><th>Item</th><th style="text-align:right">Quantidade</th><th>Notas</th><th></th>
+          </tr></thead>
+          <tbody id="backlog-body"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -5419,7 +5432,7 @@ return new Promise(function(res,rej){
           <button class="hud-mini-btn active" data-hm="all">TUDO</button>
           <button class="hud-mini-btn" data-hm="treino">TREINO</button>
           <button class="hud-mini-btn" data-hm="dieta">DIETA</button>
-          <button class="hud-mini-btn" data-hm="note">DIÁRIO</button>
+          <button class="hud-mini-btn" data-hm="note">ANOTAÇÕES</button>
         </div>
       </div>
       <div class="hm-stats" id="saude-hm-stats"></div>
@@ -6042,7 +6055,7 @@ function disconnectSupa() {
 
 // ===== NAVEGAÇÃO — 6 áreas, cada uma com suas sub-abas =====
 const NAV_AREAS = {
-  hoje:     [['dashboard','Painel'],['notediario','Diário'],['backlog','Registro']],
+  hoje:     [['dashboard','Painel'],['backlog','Registro']],
   metas:    [['goals','Em andamento'],['tasks100','Desafios'],['completed','Concluídas'],['council','Revisão']],
   agenda:   [['calendar','Agenda']],
   saude:    [['saude','Treino e Dieta'],['bodydash','Corpo']],
@@ -6095,6 +6108,7 @@ document.addEventListener('keydown', e => {
 applyMobileMode();
 
 function goto(page) {
+  if (page === 'notediario') page = 'backlog'; // Diário foi incorporado ao Registro
   // ---- Transição cinematográfica (apenas visual, sem alterar lógica) ----
   try{
     if (curPage !== page){
@@ -6488,7 +6502,10 @@ function renderDash() {
 
   const openT = tasks.filter(t => t.status !== 'Done').length;
   const notes = LS.notediario.get();
-  const notesCount = Object.keys(notes).filter(k => ndHasContent(notes[k])).length;
+  const regDays = new Set(Object.keys(notes).filter(k => ndHasContent(notes[k])));
+  try { const dts = LS.daytasks.get()||{}; Object.keys(dts).forEach(k => { if ((dts[k]||[]).length) regDays.add(k); }); } catch(e){}
+  try { LS.backlog.get().forEach(e => { if (e && e.date) regDays.add(e.date); }); } catch(e){}
+  const notesCount = regDays.size;
   const t100 = LS.tasks100.get();
   const t100Done = t100.filter(t => t.done).length;
 
@@ -6500,9 +6517,9 @@ function renderDash() {
   const pendList = [];
   if (!hasTreino) pendList.push('treino');
   if (!hasDieta)  pendList.push('dieta');
-  if (!hasNote)   pendList.push('diário');
+  if (!hasNote)   pendList.push('registro');
   const pendCount = pendList.length;
-  const pendTarget = pendList.includes('treino') || pendList.includes('dieta') ? 'saude' : (pendList.includes('diário') ? 'notediario' : 'dashboard');
+  const pendTarget = pendList.includes('treino') || pendList.includes('dieta') ? 'saude' : (pendList.includes('registro') ? 'backlog' : 'dashboard');
 
   document.getElementById('db-cards').innerHTML = `
     <div class="card card-clickable" onclick="goto('goals')" style="cursor:pointer" title="Ir para Metas">
@@ -6524,11 +6541,11 @@ function renderDash() {
       <div class="dash-streak" style="color:${treinoStreakCol}">${treinoStreak>0 ? '🔥 '+treinoStreak : '—'}</div>
       <div class="card-sub">${treinoStreak>0 ? treinoStreak+(treinoStreak===1?' dia':' dias')+' seguidos · semana: '+weekW+'/7' : 'Treine hoje para começar'}</div>
     </div>
-    <div class="card card-clickable" onclick="goto('notediario')" style="cursor:pointer" title="Ir para o Diário">
+    <div class="card card-clickable" onclick="goto('backlog')" style="cursor:pointer" title="Ir para o Registro">
       <div class="card-ico">📓</div>
-      <div class="card-lbl">Diário</div>
+      <div class="card-lbl">Registro</div>
       <div class="card-val" style="color:var(--accent-l)">${notesCount}</div>
-      <div class="card-sub">dias registrados</div>
+      <div class="card-sub">${notesCount===1?'dia registrado':'dias registrados'}</div>
     </div>
     <div class="card card-clickable" onclick="goto('tasks100')" style="cursor:pointer" title="Ir para Desafios">
       <div class="card-ico">💯</div>
@@ -7101,10 +7118,17 @@ function blClearFilters(){ blView.q=''; blView.cat='all'; blView.goal='all'; blS
 function editBacklog(id){ const e = LS.backlog.get().find(x => x.id === id); if (e) openBacklogModal(e); }
 
 function blFiltered(){
-  const all = LS.backlog.get().slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  // "Feito" = registros nas metas (LS.backlog) + tarefas concluídas (LS.daytasks)
+  const tasksDone = [];
+  try { const s = LS.daytasks.get()||{}; Object.keys(s).forEach(k => (s[k]||[]).forEach(t => { if (t && t.done) tasksDone.push({ kind:'task', id:t.id, date:k, title:t.title||'Tarefa', xp:parseInt(t.xp)||0, subs:t.subs||[] }); })); } catch(e){}
+  const all = LS.backlog.get().concat(tasksDone).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const goalMap = Object.fromEntries(LS.goals.get().map(g => [g.id, g]));
   const q = (blView.q||'').trim().toLowerCase();
   const filtered = all.filter(e => {
+    if (e.kind === 'task'){
+      if (blView.cat !== 'all' || blView.goal !== 'all') return false;
+      return !q || (e.title||'').toLowerCase().includes(q);
+    }
     const g = goalMap[e.goalId];
     if (blView.cat !== 'all' && (!g || g.category !== blView.cat)) return false;
     if (blView.goal !== 'all' && e.goalId !== blView.goal) return false;
@@ -7118,6 +7142,7 @@ function blFiltered(){
 }
 
 function renderBacklog(){
+  try{ if(typeof window.renderRegistro==='function') window.renderRegistro(); }catch(e){ console.warn('renderRegistro', e); }
   // Toolbar (recriada aqui pois selects dependem das metas atuais)
   const goals = LS.goals.get();
   const catOpts  = CATS.map(c => `<option value="${c.key}" ${blView.cat===c.key?'selected':''}>${esc(c.key)}</option>`).join('');
@@ -7126,8 +7151,8 @@ function renderBacklog(){
   const hasFilter = (blView.q||'').trim() || blView.cat!=='all' || blView.goal!=='all';
   const tb = document.getElementById('backlog-toolbar');
   if (tb) tb.innerHTML = `
-    <button class="btn btn-p" onclick="openBacklogModal()">+ Nova entrada</button>
-    <div class="bl-search"><span class="bl-search-ico">🔍</span><input id="bl-q" placeholder="Buscar meta, categoria, nota…" value="${esc(blView.q)}" oninput="blSearch(this.value)"></div>
+    <button class="btn btn-p" onclick="openBacklogModal()">+ Registrar em uma meta</button>
+    <div class="bl-search"><span class="bl-search-ico">🔍</span><input id="bl-q" placeholder="Buscar tarefa, meta, nota…" value="${esc(blView.q)}" oninput="blSearch(this.value)"></div>
     <select class="bl-fsel" onchange="setBlFilter('cat',this.value)"><option value="all">Todas as categorias</option>${catOpts}</select>
     <select class="bl-fsel" onchange="setBlFilter('goal',this.value)"><option value="all">Todas as metas</option>${goalOpts}</select>
     ${hasFilter?`<button class="bl-clear" onclick="blClearFilters()">✕ limpar</button>`:''}
@@ -7139,13 +7164,25 @@ function renderBacklogBody(){
   const body = document.getElementById('backlog-body'); if (!body) return;
   const { all, filtered, goalMap } = blFiltered();
   const cnt = document.getElementById('bl-count');
-  if (cnt) cnt.textContent = filtered.length === all.length ? `${all.length} ${all.length===1?'entrada':'entradas'}` : `${filtered.length} de ${all.length}`;
+  if (cnt) cnt.textContent = filtered.length === all.length ? `${all.length} ${all.length===1?'item':'itens'}` : `${filtered.length} de ${all.length}`;
 
   if (!filtered.length){
-    body.innerHTML = `<tr><td colspan="6" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nenhuma entrada. Clique em "+ Nova entrada" para registrar.'}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nada feito ainda. Conclua uma tarefa ou registre em uma meta.'}</td></tr>`;
     return;
   }
   const row = e => {
+    if (e.kind === 'task'){
+      const sd = e.subs.filter(s=>s.done).length;
+      return `
+      <tr class="bl-row">
+        <td class="bl-date">${fmtD(e.date)}</td>
+        <td><span class="bl-cat-tag cat-task">Tarefa</span></td>
+        <td style="font-weight:500">${esc(e.title)}</td>
+        <td style="text-align:right;font-weight:700;color:var(--gs-blue-l);font-family:var(--font-mono)">${e.xp?'+'+e.xp+' XP':'✓'}</td>
+        <td style="color:var(--gs-text-2)">${e.subs.length?`${sd}/${e.subs.length} micro-atividades`:''}</td>
+        <td class="bl-actions"><button class="bl-ic" title="Desmarcar (volta para pendente)" onclick="dtToggle('${e.date}','${e.id}')">↺</button></td>
+      </tr>`;
+    }
     const g = goalMap[e.goalId];
     const slug = g ? catSlug(g.category) : 'cat-sq';
     return `
@@ -7158,8 +7195,8 @@ function renderBacklogBody(){
         <td class="bl-actions"><button class="bl-ic" title="Editar" onclick="editBacklog('${e.id}')">✎</button><button class="bl-ic bl-ic-d" title="Excluir" onclick="delBacklog('${e.id}')">✕</button></td>
       </tr>`;
   };
-  const recent = filtered.slice(0,3);
-  const older  = filtered.slice(3);
+  const recent = filtered.slice(0,5);
+  const older  = filtered.slice(5);
   let html = recent.map(row).join('');
   if (older.length){
     html += `<tr class="bl-hist-row"><td colspan="6"><button class="bl-hist-btn" onclick="toggleBlHist()">${blView.histOpen?'▾':'▸'} Histórico — ${older.length} ${older.length===1?'item anterior':'itens anteriores'}</button></td></tr>`;
@@ -7174,7 +7211,7 @@ function openBacklogModal(entry) {
     toast('⚠️ Crie uma meta em Metas antes de registrar');
     return;
   }
-  const e = entry || { id:'', date: new Date().toISOString().split('T')[0], goalId: goals[0].id, amount:'', notes:'' };
+  const e = entry || { id:'', date: (typeof dk==='function' ? dk(new Date()) : new Date().toISOString().split('T')[0]), goalId: goals[0].id, amount:'', notes:'' };
 
   document.getElementById('mc').innerHTML = `
     <div class="overlay" onclick="if(event.target===this)closeMC()">
@@ -12073,12 +12110,12 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           </div>
         </div>
         <div class="dhud-seg">
-          <div class="dhud-k">&#9672; Patrim&ocirc;nio</div>
+          <div class="dhud-k">Patrim&ocirc;nio</div>
           <div class="dhud-v dhud-money">${brl(wealth)}</div>
         </div>
         <div class="dhud-seg">
-          <div class="dhud-k">&#128293; Sequência de treino</div>
-          <div class="dhud-v">${streak} <span class="dhud-u">${streak===1?'dia':'dias'}</span></div>
+          <div class="dhud-k">Sequência de treino</div>
+          <div class="dhud-v dhud-money">${streak} ${streak===1?'dia':'dias'}</div>
         </div>
       </div>`;
   };
@@ -12218,7 +12255,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
         const tip=JSON.stringify({title:cell.key, rows:[
           ['TREINO', p.treino?'✓':'—'],
           ['DIETA ≥'+DT+'%', p.diet?'✓':'—'],
-          ['DIÁRIO', p.note?'✓':'—'],
+          ['ANOTAÇÕES', p.note?'✓':'—'],
           ['FINANÇAS', p.fin?'✓':'—'],
           ['SCORE', p.level+'/4']
         ]});
@@ -12226,7 +12263,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
       });
     }
     let months=''; monthLabels.forEach((ml,i)=>{ const nx=monthLabels[i+1]; if(nx && nx.col-ml.col<3) return; months+=`<span class="dah-mo" style="grid-column:${ml.col+1}">${ml.label}</span>`; });
-    const filters=[['all','Tudo'],['treino','Treino'],['diet','Dieta'],['note','Diário']].map(f=>`<button class="dah-f ${dahFilter===f[0]?'on':''}" onclick="setDahFilter('${f[0]}')">${f[1]}</button>`).join('');
+    const filters=[['all','Tudo'],['treino','Treino'],['diet','Dieta'],['note','Anotações']].map(f=>`<button class="dah-f ${dahFilter===f[0]?'on':''}" onclick="setDahFilter('${f[0]}')">${f[1]}</button>`).join('');
     const legend=`<span class="dah-lg-t">menos</span>${[0,1,2,3,4].map(l=>`<span class="dah-sq lvl-${l}"></span>`).join('')}<span class="dah-lg-t">mais</span>`;
     host.innerHTML=`
       <div class="dah-hd"><span class="dah-title">Atividade di&aacute;ria</span><div class="dah-legend">${legend}</div></div>
@@ -12235,7 +12272,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
         <div class="dah-months" style="grid-template-columns:repeat(53,minmax(10px,1fr))">${months}</div>
         <div class="dah-grid" style="grid-template-columns:repeat(53,minmax(10px,1fr))">${cells}</div>
       </div></div>
-      <div class="dah-foot">Cada quadrado é um dia: treino, dieta &ge;${DT}%, diário e gastos registrados.</div>`;
+      <div class="dah-foot">Cada quadrado é um dia: treino, dieta &ge;${DT}%, anotações e gastos registrados.</div>`;
     try{ const sc=host.querySelector(".dah-scroll"); if(sc) requestAnimationFrame(()=>{ sc.scrollLeft=sc.scrollWidth; }); }catch(e){}
   };
 
@@ -12653,7 +12690,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
   function dtRefresh(){
     try{ if(typeof window.renderDashHud==='function' && document.getElementById('db-hud')) window.renderDashHud(); }catch(e){}
     try{ if(document.getElementById('db-today')) window.renderDashToday(); }catch(e){}
-    try{ if(typeof curPage!=='undefined' && curPage==='notediario') window.renderNoteDiario(); }catch(e){}
+    try{ if(typeof curPage!=='undefined' && curPage==='backlog' && typeof renderBacklog==='function') renderBacklog(); }catch(e){}
     try{ if(typeof window.renderXPPage==='function' && typeof curPage!=='undefined' && curPage==='xp') window.renderXPPage(); }catch(e){}
   }
   window.dtRefresh = dtRefresh;
@@ -13431,6 +13468,131 @@ body.is-mobile .ndt-add>.btn{width:100%}
     if(gen && typeof ndOnInput==='function') gen.addEventListener('input', ndOnInput);
   };
 
+  // ---- Registro: semana em quadrados + dia ampliado (planejado × feito) ----
+  // Usa as mesmas fontes do antigo Diário: LS.daytasks (tarefas/XP), LS.notediario (anotações), weeknotes (foco da semana)
+  // e LS.backlog (entradas que somam nas metas). Nada é migrado ou apagado.
+  let regWeekOff = 0, regSel = null;
+  const REG_DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const regToday = () => keyOf(new Date());
+  function regDayData(key, backlog){
+    const tasks = window.dtGet(key);
+    const done = tasks.filter(t=>t.done);
+    const entries = backlog.filter(e=>e.date===key);
+    const notes = LS.notediario.get(); const n = (typeof ndNormalize==='function') ? ndNormalize(notes[key]) : {general:''};
+    return { tasks, done, entries, hasNote: !!(n.general && n.general.trim()), general: n.general||'' };
+  }
+  window.regWeek = function(dir){ regWeekOff = dir===0 ? 0 : regWeekOff + dir; if(dir===0) regSel = regToday(); renderBacklog(); };
+  window.regSelect = function(key){ regSel = (key && regSel!==key) ? key : null; renderBacklog();
+    if(regSel){ requestAnimationFrame(()=>{ const el=document.getElementById('reg-day'); if(el && el.getBoundingClientRect().top > innerHeight*0.6) el.scrollIntoView({behavior:'smooth',block:'start'}); }); } };
+  window.regNewEntry = function(key){
+    const goals = LS.goals.get();
+    if(!goals.length){ toast('⚠️ Crie uma meta em Metas antes de registrar'); return; }
+    openBacklogModal({ id:'', date:key, goalId:goals[0].id, amount:'', notes:'' });
+  };
+
+  function regWeekHtml(backlog){
+    const ws = weekStart(regWeekOff); const today = regToday();
+    const days = []; for(let i=0;i<7;i++){ const d=new Date(ws); d.setDate(ws.getDate()+i); d.setHours(12); days.push(d); }
+    const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const fmt = d => `${d.getDate()} ${MES[d.getMonth()]}`;
+    const label = regWeekOff===0 ? 'Esta semana' : regWeekOff===-1 ? 'Semana passada' : regWeekOff===1 ? 'Próxima semana' : `${fmt(days[0])} – ${fmt(days[6])}`;
+    const sq = days.map(d=>{
+      const key = keyOf(d); const x = regDayData(key, backlog);
+      const pct = x.tasks.length ? Math.round(x.done.length/x.tasks.length*100) : 0;
+      const cls = ['reg-sq', key===today?'is-today':'', key===regSel?'is-sel':'', key>today?'is-future':'', (x.tasks.length||x.entries.length||x.hasNote)?'has-data':''].join(' ');
+      const meta = [];
+      if(x.tasks.length) meta.push(`<span class="reg-sq-m"><b>${x.done.length}/${x.tasks.length}</b> tarefas</span>`);
+      if(x.entries.length) meta.push(`<span class="reg-sq-m"><b>${x.entries.length}</b> ${x.entries.length===1?'registro':'registros'}</span>`);
+      if(!meta.length) meta.push(`<span class="reg-sq-m reg-sq-empty">${key>today?'planejar':'vazio'}</span>`);
+      return `<button class="${cls}" onclick="regSelect('${key}')" aria-pressed="${key===regSel}">
+        <span class="reg-sq-hd"><span class="reg-sq-dow">${REG_DOW[d.getDay()]}</span>${x.hasNote?'<span class="reg-sq-dot" title="Tem anotação"></span>':''}</span>
+        <span class="reg-sq-num">${d.getDate()}</span>
+        <span class="reg-sq-meta">${meta.join('')}</span>
+        <span class="reg-sq-bar"><span style="width:${pct}%"></span></span>
+      </button>`;
+    }).join('');
+    return `<div class="reg-wk-hd">
+        <button class="btn btn-g reg-wk-btn" onclick="regWeek(-1)" aria-label="Semana anterior">←</button>
+        <span class="reg-wk-lbl">${label}<small>${days[0].getMonth()===days[6].getMonth()?days[0].getDate():fmt(days[0])} – ${fmt(days[6])}</small></span>
+        <button class="btn btn-g reg-wk-btn" onclick="regWeek(1)" aria-label="Próxima semana">→</button>
+        ${regWeekOff!==0?`<button class="btn btn-g reg-wk-today" onclick="regWeek(0)">Hoje</button>`:''}
+      </div>
+      <div class="reg-sqs">${sq}</div>`;
+  }
+
+  function regDayHtml(key, backlog){
+    const x = regDayData(key, backlog); const today = regToday();
+    const goalMap = Object.fromEntries(LS.goals.get().map(g=>[g.id,g]));
+    const d = new Date(key+'T12:00:00');
+    const t0 = d.toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long'}); const title = t0.charAt(0).toUpperCase()+t0.slice(1);
+    const rel = key===today?'Hoje':key<today?'':'Planejamento';
+    const xpDone = x.done.reduce((s,t)=>s+(parseInt(t.xp)||0),0), xpTot = x.tasks.reduce((s,t)=>s+(parseInt(t.xp)||0),0);
+    const weekKey = (typeof weekKeyOf==='function') ? weekKeyOf(key) : key;
+    const weekTxt = (typeof wnGet==='function') ? wnGet(weekKey) : '';
+    const doneList = [
+      ...x.done.map(t=>`<div class="reg-done-it"><span class="reg-done-ic">✓</span><span class="reg-done-t">${esct(t.title||'Tarefa')}</span>${(parseInt(t.xp)||0)>0?`<span class="reg-done-q">+${parseInt(t.xp)} XP</span>`:''}</div>`),
+      ...x.entries.map(e=>{ const g=goalMap[e.goalId]; return `<div class="reg-done-it is-entry" onclick="editBacklog('${e.id}')" title="Editar"><span class="reg-done-ic">◆</span><span class="reg-done-t">${g?esct(g.name||'(sem nome)'):'meta removida'}${e.notes?`<small>${esct(e.notes)}</small>`:''}</span><span class="reg-done-q">${esct(String(e.amount))}</span></div>`; })
+    ].join('') || `<div class="reg-empty">Nada feito ${key>today?'ainda':'neste dia'}.</div>`;
+    return `<div class="reg-detail">
+      <div class="reg-detail-hd">
+        <div><div class="reg-detail-date">${title}</div>
+          <div class="reg-detail-sub">${rel?rel+' · ':''}${x.done.length}/${x.tasks.length} tarefas${xpTot?` · ${xpDone}/${xpTot} XP`:''}${x.entries.length?` · ${x.entries.length} ${x.entries.length===1?'registro':'registros'}`:''}</div></div>
+        <button class="reg-x" onclick="regSelect(null)" aria-label="Fechar">✕</button>
+      </div>
+      <div class="reg-detail-grid">
+        <div class="reg-col">
+          <div class="reg-col-hd">📋 Planejado</div>
+          <div class="ndt-list">${x.tasks.map(t=>taskRow(key,t)).join('') || '<div class="reg-empty">Nenhuma tarefa planejada.</div>'}</div>
+          <div class="ndt-add"><input class="ndt-add-inp" data-dtadd="${key}" placeholder="+ Nova tarefa (Enter)" onkeydown="if(event.key==='Enter'){dtAddFromInput('${key}',this)}"><button class="btn btn-p" onclick="dtAddFromInput('${key}',this.previousElementSibling)">Adicionar</button></div>
+        </div>
+        <div class="reg-col">
+          <div class="reg-col-hd">✅ Feito</div>
+          <div class="reg-done">${doneList}</div>
+          <button class="btn btn-g reg-entry-btn" onclick="regNewEntry('${key}')">+ Registrar em uma meta</button>
+        </div>
+      </div>
+      <div class="reg-notes">
+        <div class="reg-note"><div class="reg-col-hd">💭 Anotações do dia <span class="nd-save-status"></span></div>
+          <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre para qualquer anotação…">${esct(x.general)}</textarea></div>
+        <div class="reg-note"><div class="reg-col-hd">📅 Foco da semana</div>
+          <textarea placeholder="Metas e compromissos da semana (segunda a domingo)…" oninput="weekNoteInput('${weekKey}',this.value)">${esct(weekTxt)}</textarea></div>
+      </div>
+    </div>`;
+  }
+
+  function regPlanHtml(){
+    const key = regToday(); const tasks = window.dtGet(key);
+    const rows = tasks.map(t=>{
+      const subs=t.subs||[]; const sd=subs.filter(s=>s.done).length;
+      return `<tr class="reg-plan-row ${t.done?'done':''}">
+        <td><button class="ndt-check" onclick="dtToggle('${key}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button></td>
+        <td><input class="reg-plan-title" value="${esct(t.title)}" onchange="dtSetTitle('${key}','${t.id}',this.value)">${subs.length?`<span class="reg-plan-subs">◦ ${sd}/${subs.length}</span>`:''}</td>
+        <td style="text-align:right"><input type="number" min="0" class="reg-plan-xp" value="${parseInt(t.xp)||0}" onchange="dtSetXP('${key}','${t.id}',this.value)"> <span class="reg-plan-xpu">XP</span></td>
+        <td><span class="reg-st ${t.done?'ok':''}">${t.done?'Feito':'Pendente'}</span></td>
+        <td class="bl-actions"><button class="bl-ic bl-ic-d" title="Remover" onclick="dtDel('${key}','${t.id}')">✕</button></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" class="empty">Nada planejado para hoje. Adicione abaixo.</td></tr>`;
+    const done = tasks.filter(t=>t.done).length;
+    return { rows, sum: tasks.length ? `${done}/${tasks.length} feitas` : '', key };
+  }
+
+  window.renderRegistro = function(){
+    const backlog = LS.backlog.get();
+    const wk = document.getElementById('reg-week'); if(wk){ wk.innerHTML = regWeekHtml(backlog);
+      // no celular os quadrados rolam: mostra o dia selecionado (ou hoje)
+      requestAnimationFrame(()=>{ const row=wk.querySelector('.reg-sqs'); const tgt=wk.querySelector('.reg-sq.is-sel')||wk.querySelector('.reg-sq.is-today'); if(row && tgt && row.scrollWidth>row.clientWidth){ row.scrollLeft = Math.max(0, tgt.offsetLeft - row.offsetLeft - 8); } }); }
+    const day = document.getElementById('reg-day');
+    if(day){ day.innerHTML = regSel ? regDayHtml(regSel, backlog) : ''; day.classList.toggle('open', !!regSel);
+      day.querySelectorAll('textarea[data-nd-field]').forEach(ta=>{ if(typeof ndOnInput==='function') ta.addEventListener('input', ndOnInput); }); }
+    const p = regPlanHtml();
+    const pb = document.getElementById('reg-plan-body'); if(pb) pb.innerHTML = p.rows;
+    const ps = document.getElementById('reg-plan-sum'); if(ps) ps.textContent = p.sum;
+    const pa = document.getElementById('reg-plan-add');
+    if(pa) pa.innerHTML = `<input class="ndt-add-inp" data-dtadd="${p.key}" placeholder="+ Nova tarefa para hoje (Enter)" onkeydown="if(event.key==='Enter'){dtAddFromInput('${p.key}',this)}"><button class="btn btn-p" onclick="dtAddFromInput('${p.key}',this.previousElementSibling)">Adicionar</button>`;
+  };
+  // micro-atividades abrem/fecham também no Registro
+  window.xpToggleExpand = function(id){ if(_expanded.has(id))_expanded.delete(id); else _expanded.add(id); if(typeof curPage!=='undefined' && curPage==='backlog') renderBacklog(); };
+
   // ---- Página XP ----
   window.xpConfirmReset = function(){
     document.getElementById('mc').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeMC()"><div class="modal" style="width:400px"><h3>Zerar XP e recomeçar?</h3><p style="font-family:var(--font-mono);font-size:12.5px;color:var(--gs-text-2);line-height:1.6">Seu XP volta a <b>0</b> e a contagem (ganhos e penalidades) passa a valer <b>a partir de agora</b>. Seus dados (tarefas, treinos, dietas, metas) não são apagados.</p><div class="mf"><button class="btn btn-g" onclick="closeMC()">Cancelar</button><button class="btn btn-p" onclick="XP.hardReset();closeMC()">Zerar e recomeçar</button></div></div></div>`;
@@ -13443,7 +13605,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
     const maxCat=Math.max(1,gb.tasks,gb.health,gb.goals,gb.tasks100);
     const cat=(n,ic,v)=>`<div class="xp-cat"><div class="xp-cat-n">${ic} ${n}</div><div class="xp-cat-bar"><div class="xp-cat-fill" style="width:${Math.round(v/maxCat*100)}%"></div></div><div class="xp-cat-v">${v} XP</div></div>`;
     const av=XP.availableToday();
-    const avHtml = av.length ? av.map(a=>`<div class="xp-av-it" onclick="${a.act};event.stopPropagation()"><span class="xp-av-ic">${a.ic}</span><div class="xp-av-main"><div class="xp-av-title" title="${esct(a.title)}">${esct(a.title)}</div><div class="xp-av-cat">${a.cat}</div></div><span class="xp-av-xp">+${a.xp}</span></div>`).join('') : `<div class="xp-empty">Tudo concluído por hoje. Adicione tarefas no Note Diário.</div>`;
+    const avHtml = av.length ? av.map(a=>`<div class="xp-av-it" onclick="${a.act};event.stopPropagation()"><span class="xp-av-ic">${a.ic}</span><div class="xp-av-main"><div class="xp-av-title" title="${esct(a.title)}">${esct(a.title)}</div><div class="xp-av-cat">${a.cat}</div></div><span class="xp-av-xp">+${a.xp}</span></div>`).join('') : `<div class="xp-empty">Tudo concluído por hoje. Adicione tarefas no Registro.</div>`;
     const hist=XP.history(40);
     const histHtml = hist.length ? hist.map(e=>`<div class="xp-hrow"><span class="xp-hd">+${e.xp}</span><span class="xp-hl" title="${esct(e.label)}">${esct(e.label)}</span><span class="xp-ht">${e.cat} · ${fmtShort(e.ts)}</span></div>`).join('') : `<div class="xp-empty">Sem ganhos de XP ainda${resetAt?' (desde o recomeço)':''}.</div>`;
     const c=XP.cfg();
@@ -13867,6 +14029,92 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
 .obj-top .obj-inp{flex:1;min-width:0}
 .obj-date{min-width:0 !important}
 .obj-box-hd{justify-content:flex-start !important}
+/* Hoje · HUD: patrimônio e sequência no mesmo padrão (rótulo e valor) */
+.dhud .dhud-k{color:var(--gs-text-3) !important}
+.dhud .dhud-v.dhud-money{font-family:var(--font-mono) !important;font-size:20px !important;font-weight:700 !important;color:var(--gs-blue-l) !important}
+/* Registro · semana em quadrados */
+.reg-week{margin-bottom:14px}
+.reg-wk-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.reg-wk-btn{padding:7px 12px !important;min-width:40px}
+.reg-wk-lbl{display:flex;flex-direction:column;align-items:center;min-width:150px;font-family:var(--font-hud);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--gs-text)}
+.reg-wk-lbl small{font-family:var(--font-mono);font-size:10px;font-weight:400;letter-spacing:.06em;color:var(--gs-text-3);margin-top:2px}
+.reg-wk-today{margin-left:auto;padding:7px 14px !important}
+.reg-sqs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.reg-sq{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:12px 12px 14px;border-radius:12px;
+  background:rgba(26,10,44,.72);border:1px solid var(--gs-border);color:var(--gs-text);text-align:left;cursor:pointer;font:inherit;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.reg-sq:hover{transform:translateY(-2px);border-color:rgba(255,63,210,.45)}
+.reg-sq.is-future{opacity:.72}
+.reg-sq.has-data{background:rgba(44,14,62,.82)}
+.reg-sq.is-today{border-color:var(--vc-pink,#ff3fd2);box-shadow:0 0 0 1px rgba(255,63,210,.35),0 0 18px rgba(255,63,210,.18)}
+.reg-sq.is-sel{transform:translateY(-3px);border-color:#ffb347;box-shadow:0 0 0 1px rgba(255,179,71,.5),0 10px 26px rgba(0,0,0,.45);background:rgba(60,18,74,.92)}
+.reg-sq-hd{display:flex;align-items:center;justify-content:space-between;width:100%}
+.reg-sq-dow{font-family:var(--font-hud);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gs-text-3)}
+.reg-sq.is-today .reg-sq-dow{color:var(--vc-pink,#ff3fd2)}
+.reg-sq-dot{width:6px;height:6px;border-radius:50%;background:#ffb347}
+.reg-sq-num{font-family:var(--font-hud);font-size:28px;font-weight:700;line-height:1;color:var(--gs-text)}
+.reg-sq-meta{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--gs-text-2);margin-top:auto}
+.reg-sq-m b{font-family:var(--font-mono);color:var(--gs-blue-l)}
+.reg-sq-empty{color:var(--gs-text-3)}
+.reg-sq-bar{display:block;width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.reg-sq-bar span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347)}
+/* Registro · dia ampliado */
+.reg-day{display:none}
+.reg-day.open{display:block;margin-bottom:22px;animation:regZoom .22s ease-out}
+@keyframes regZoom{from{opacity:0;transform:scale(.97) translateY(-6px)}to{opacity:1;transform:none}}
+.reg-detail{border:1px solid rgba(255,179,71,.35);border-radius:14px;background:rgba(30,10,46,.9);padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.reg-detail-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.reg-detail-date{font-family:var(--font-hud);font-size:18px;font-weight:700;color:var(--gs-text)}
+.reg-plan-tbl .ndt-check{border-color:rgba(255,138,226,.5)}
+.reg-detail-sub{font-family:var(--font-mono);font-size:11px;color:var(--gs-text-3);margin-top:4px;letter-spacing:.04em}
+.reg-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--gs-border);background:transparent;color:var(--gs-text-2);cursor:pointer;flex:none}
+.reg-x:hover{border-color:var(--vc-pink,#ff3fd2);color:var(--gs-text)}
+.reg-detail-grid,.reg-notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.reg-notes{margin-top:16px}
+.reg-col,.reg-note{background:rgba(14,4,24,.55);border:1px solid var(--gs-border);border-radius:10px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.reg-col-hd{font-family:var(--font-hud);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--vc-pink,#ff8ae2);display:flex;align-items:center;gap:8px}
+.reg-note textarea{min-height:96px;resize:vertical}
+.reg-done{display:flex;flex-direction:column;gap:6px}
+.reg-done-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
+.reg-done-it.is-entry{cursor:pointer}.reg-done-it.is-entry:hover{border-color:rgba(255,63,210,.35)}
+.reg-done-ic{color:#1fe0b0;font-weight:700;flex:none}
+.reg-done-it.is-entry .reg-done-ic{color:#ffb347}
+.reg-done-t{flex:1;min-width:0;font-size:13px;color:var(--gs-text);display:flex;flex-direction:column}
+.reg-done-t small{font-size:11px;color:var(--gs-text-3)}
+.reg-done-q{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--gs-blue-l);flex:none}
+.reg-entry-btn{align-self:flex-start;margin-top:auto}
+.reg-empty{font-size:12.5px;color:var(--gs-text-3);padding:6px 2px}
+/* Registro · tabelas */
+.reg-sec{margin-top:26px}
+.reg-sec-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--gs-hair,rgba(255,255,255,.06))}
+.reg-sec-t{font-family:var(--font-hud);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text)}
+.reg-sec-sub{font-family:var(--font-mono);font-size:11px;color:var(--gs-text-3)}
+.reg-plan-tbl td{vertical-align:middle}
+.reg-plan-row.done .ndt-check{background:linear-gradient(180deg,var(--gs-blue-l),var(--gs-blue));border-color:var(--gs-blue);box-shadow:0 0 8px rgba(255,63,210,.4)}
+.reg-plan-row.done .reg-plan-title{text-decoration:line-through;color:var(--gs-text-3) !important}
+.reg-plan-title{width:100%;max-width:560px;background:transparent !important;border:none !important;color:var(--gs-text) !important;font-size:13.5px !important;padding:4px 0 !important}
+.reg-plan-subs{font-family:var(--font-mono);font-size:11px;color:var(--gs-text-3);margin-left:8px}
+.reg-plan-xp{width:56px !important;text-align:center;padding:4px !important;font-family:var(--font-mono) !important;font-size:12px !important}
+.reg-plan-xpu{font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3)}
+.reg-st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,179,71,.12);color:#ffb347;border:1px solid rgba(255,179,71,.3)}
+.reg-st.ok{background:rgba(31,224,176,.12);color:#1fe0b0;border-color:rgba(31,224,176,.3)}
+.reg-plan-add{margin-top:10px}
+.bl-cat-tag.cat-task{background:rgba(31,224,176,.12) !important;color:#1fe0b0 !important;border-color:rgba(31,224,176,.3) !important}
+@media(max-width:900px){
+  .reg-sqs{grid-template-columns:repeat(7,minmax(84px,1fr));overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+  .reg-sq{scroll-snap-align:start;min-height:104px}
+  .reg-detail-grid,.reg-notes{grid-template-columns:1fr}
+  .reg-detail{padding:14px}
+  .reg-col{padding:10px}
+  #reg-day .ndt-item{gap:6px !important;padding:8px !important}
+  #reg-day .ndt-xp-inp{width:40px !important;padding:4px 2px !important;font-size:12px !important}
+  #reg-day .ndt-xp span,#reg-day .ndt-subbtn{display:none !important}
+  #reg-day .ndt-title{font-size:13px !important;min-width:0 !important}
+  .reg-plan-tbl th:nth-child(4),.reg-plan-tbl td:nth-child(4),.reg-plan-xpu{display:none}
+  .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3){width:56px !important}
+  .reg-plan-xp{width:44px !important}
+  .reg-sec-hd{flex-wrap:wrap;row-gap:4px}
+}
 /* Gastos · limite do mês alinhado em uma linha */
 .ctrl-limit-row{display:flex;align-items:center;gap:12px;margin-left:auto}
 /* Navegação de período (mês/semana) numa linha só no celular */
