@@ -6040,9 +6040,16 @@ alter publication supabase_realtime add table lifeos_data;</div>
     </div>`;
 }
 
+// Aceita a URL do jeito que vier do painel (com /rest/v1/, barra no fim, espaços) e deixa só o endereço base
+function cleanSupaUrl(u) {
+  u = String(u || '').trim().replace(/\s+/g, '');
+  if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+  return u.replace(/\/(rest|auth|realtime|storage)\/v1.*$/i, '').replace(/\/+$/, '');
+}
+
 function connectSupa() {
-  const url = document.getElementById('supa-url').value.trim();
-  const key = document.getElementById('supa-key').value.trim();
+  const url = cleanSupaUrl(document.getElementById('supa-url').value);
+  const key = document.getElementById('supa-key').value.trim().replace(/\s+/g, '');
   if (!url || !key) { toast('⚠️ Preencha URL e Key'); return; }
   localStorage.setItem('lo_supa_url', url);
   localStorage.setItem('lo_supa_key', key);
@@ -9318,9 +9325,10 @@ function openProgPhotoModal(wkKey) {
   if (_ctrlMigrationTouched > 0) {
     console.info(`[Controling] migrateControling converteu ${_ctrlMigrationTouched} registro(s) do formato antigo.`);
   }
-  const url = localStorage.getItem('lo_supa_url');
-  const key = localStorage.getItem('lo_supa_key');
+  const url = cleanSupaUrl(localStorage.getItem('lo_supa_url'));
+  const key = (localStorage.getItem('lo_supa_key') || '').trim();
   if (url && key) {
+    localStorage.setItem('lo_supa_url', url); // corrige URLs salvas com /rest/v1/
     initSupa(url, key);
   }
   renderDash();
