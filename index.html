@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.14.0  ◉ ONLINE";
+  content:"v2.15.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5340,7 +5340,7 @@ return new Promise(function(res,rej){
 
   <!-- CALENDÁRIO — seção própria (nível de Home/Goals) -->
   <div class="page" id="page-calendar">
-    <div class="ph"><h1>Agenda</h1><p>Prazos das metas e seus eventos — clique em um dia para adicionar</p></div>
+    <div class="ph"><h1>Agenda</h1><p>Calendário e timeline: o que é para hoje, o que atrasou e o que dá para adiantar</p></div>
     <div id="calendar-root"></div>
   </div>
 
@@ -9618,7 +9618,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.14.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.15.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -11887,6 +11887,280 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
 })();
 </script>
 
+<script id="agenda-timeline">
+/* ░▒▓ AGENDA · TIMELINE — gerenciador: hoje, atrasado, próximos dias, dá para adiantar e linha do tempo ▓▒░
+   Só lê os dados que já existem (tarefas do Registro, missões, eventos, viagens e bens).
+   A única ação que altera dado é "trazer para hoje"/"fazer hoje", que move a tarefa para a data de hoje. */
+(function(){
+  if (typeof window.renderCalendarPage !== 'function') return;
+  const _month = window.renderCalendarPage;
+  let view = 'month';
+  try { view = localStorage.getItem('lo_calview') || 'month'; } catch(e){}
+  window.setCalView = function(v){ view = v; try { localStorage.setItem('lo_calview', v); } catch(e){} renderCalendarPage(); };
+
+  const DAY = 864e5;
+  const K = d => dk(d);
+  const parse = k => new Date(k + 'T12:00:00');
+  const addDays = (k, n) => K(new Date(parse(k).getTime() + n*DAY));
+  const diff = (a, b) => Math.round((parse(b) - parse(a)) / DAY); // b - a em dias
+  const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const DOW = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const short = k => { const d = parse(k); return `${d.getDate()} ${MES[d.getMonth()]}`; };
+  const q = s => String(s).replace(/'/g, "\\'");
+
+  window.tlMoveTask = function(fromKey, id, toKey){
+    const s = LS.daytasks.get() || {};
+    const arr = s[fromKey] || []; const i = arr.findIndex(t => t.id === id); if (i < 0) return;
+    const [t] = arr.splice(i, 1); if (arr.length) s[fromKey] = arr; else delete s[fromKey];
+    (s[toKey] = s[toKey] || []).push(t); LS.daytasks.set(s);
+    try { toast(toKey === K(new Date()) ? '→ Movida para hoje' : '→ Tarefa movida'); } catch(e){}
+    try { if (typeof window.dtRefresh === 'function') window.dtRefresh(); } catch(e){}
+    renderCalendarPage();
+  };
+
+  function collect(){
+    const today = K(new Date());
+    const tasksByDay = LS.daytasks.get() || {};
+    const goals = LS.goals.get() || [];
+    const events = (LS.calEvents && LS.calEvents.get()) || [];
+    const trips = (LS.viagens && LS.viagens.get()) || [];
+    const assets = (LS.dreams && LS.dreams.get()) || [];
+    const gPct = g => { const t = parseFloat(g.target)||0; return t > 0 ? Math.min(100, Math.round(goalDone(g.id)/t*100)) : 0; };
+    const byId = Object.fromEntries(goals.map(g => [g.id, g]));
+    const ready = g => { const a = goalAfterId(g); return !a || !byId[a] || isGoalDone(byId[a]); };
+    return { today, tasksByDay, goals, events, trips, assets, gPct, byId, ready };
+  }
+
+  // ---------- itens de lista ----------
+  const taskIt = (k, t, today, actions) => `<div class="tl-it ${t.done?'is-done':''}">
+      <button class="tl-chk ${t.done?'on':''}" onclick="dtToggle('${k}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button>
+      <div class="tl-it-main"><div class="tl-it-t">${esc(t.title||'Tarefa')}</div><div class="tl-it-s">Tarefa${k!==today?' · '+short(k):''}${(parseInt(t.xp)||0)>0?' · +'+parseInt(t.xp)+' XP':''}</div></div>
+      ${actions||''}</div>`;
+  const goalIt = (g, D, extra) => { const p = D.gPct(g); return `<div class="tl-it is-goal ${catSlug(g.category)}" onclick="achOpenGoal('${g.id}')">
+      <span class="tl-ic">🎯</span>
+      <div class="tl-it-main"><div class="tl-it-t">${esc(g.name||'(sem nome)')}</div><div class="tl-it-s">${esc(g.category||'')} · prazo ${short(g.deadline)}${extra?' · '+extra:''}</div>
+        <div class="tl-prog"><span style="width:${p}%"></span></div></div>
+      <span class="tl-pct">${p}%</span></div>`; };
+  const evIt = (e) => `<div class="tl-it is-ev" onclick="openCalEvent('${e.date}','${e.id}')"><span class="tl-ic">📌</span><div class="tl-it-main"><div class="tl-it-t">${esc(e.title)}</div><div class="tl-it-s">Evento${e.note?' · '+esc(e.note).slice(0,60):''}</div></div></div>`;
+  const tripIt = (v, lbl) => `<div class="tl-it" onclick="goto('assets');_assetSel=null;openViagem('${v.id}')"><span class="tl-ic">✈️</span><div class="tl-it-main"><div class="tl-it-t">${esc(v.nome||'Viagem')}</div><div class="tl-it-s">${lbl}</div></div></div>`;
+
+  function listsHtml(D){
+    const { today, tasksByDay, goals, events, trips } = D;
+    const open = goals.filter(g => !isGoalDone(g));
+    // HOJE
+    const tToday = tasksByDay[today] || [];
+    const tDone = tToday.filter(t => t.done).length;
+    const gToday = open.filter(g => g.deadline === today);
+    const eToday = events.filter(e => e.date === today);
+    const vToday = trips.filter(v => v.dataIni === today);
+    // ATRASADO
+    const lateTasks = []; Object.keys(tasksByDay).filter(k => k < today).sort().forEach(k => (tasksByDay[k]||[]).forEach(t => { if (!t.done) lateTasks.push({k, t}); }));
+    const lateGoals = open.filter(g => g.deadline && g.deadline < today).sort((a,b) => a.deadline.localeCompare(b.deadline));
+    // PRÓXIMOS 7 DIAS
+    const days = []; let nNext = 0; for (let i=1;i<=7;i++){ const k = addDays(today, i);
+      const items = (tasksByDay[k]||[]).map(t => taskIt(k, t, today, t.done?'':`<button class="tl-act" onclick="tlMoveTask('${k}','${t.id}','${today}')" title="Fazer hoje">↙ hoje</button>`))
+        .concat(open.filter(g => g.deadline === k).map(g => goalIt(g, D)))
+        .concat(events.filter(e => e.date === k).map(evIt))
+        .concat(trips.filter(v => v.dataIni === k).map(v => tripIt(v, 'Viagem começa')));
+      nNext += items.length;
+      if (items.length) days.push(`<div class="tl-day"><div class="tl-day-hd">${i===1?'Amanhã':DOW[parse(k).getDay()]} <small>${short(k)}</small></div>${items.join('')}</div>`); }
+    // DÁ PARA ADIANTAR: tarefas futuras + missões liberadas (degrau anterior concluído) ainda em 0%
+    const ahead = []; Object.keys(tasksByDay).filter(k => k > today).sort().forEach(k => (tasksByDay[k]||[]).forEach(t => { if (!t.done) ahead.push(taskIt(k, t, today, `<button class="tl-act" onclick="tlMoveTask('${k}','${t.id}','${today}')" title="Trazer para hoje">↙ fazer hoje</button>`)); }));
+    const readyGoals = open.filter(g => D.ready(g) && D.gPct(g) === 0 && (!g.deadline || g.deadline > today))
+      .sort((a,b) => (a.deadline||'9999').localeCompare(b.deadline||'9999')).slice(0, 8);
+    const aheadHtml = ahead.slice(0, 10).join('') + readyGoals.map(g => goalIt(g, D, 'pronta para começar')).join('');
+
+    const nToday = tToday.length + gToday.length + eToday.length + vToday.length;
+    const nLate = lateTasks.length + lateGoals.length;
+    const nAhead = ahead.length + readyGoals.length;
+    const kpi = (cls, n, l, sub) => `<div class="tl-kpi ${cls}"><div class="tl-kpi-n">${n}</div><div class="tl-kpi-l">${l}</div>${sub?`<div class="tl-kpi-s">${sub}</div>`:''}</div>`;
+    const sec = (cls, t, n, body, empty) => `<section class="tl-sec ${cls}"><div class="tl-sec-hd"><span>${t}</span><b>${n}</b></div><div class="tl-sec-b">${body || `<div class="tl-empty">${empty}</div>`}</div></section>`;
+    return `
+      <div class="tl-kpis">
+        ${kpi('k-today', tToday.length?`${tDone}/${tToday.length}`:nToday, 'Hoje', tToday.length?'tarefas feitas':'itens')}
+        ${kpi('k-late', nLate, 'Atrasado', nLate?'precisa de atenção':'tudo em dia')}
+        ${kpi('k-next', nNext, 'Próximos 7 dias', '')}
+        ${kpi('k-ahead', nAhead, 'Dá para adiantar', '')}
+      </div>
+      <div class="tl-cols">
+        ${sec('s-today', '☀️ Hoje', nToday,
+          tToday.map(t => taskIt(today, t, today)).join('') + gToday.map(g => goalIt(g, D, 'vence hoje')).join('') + eToday.map(evIt).join('') + vToday.map(v => tripIt(v, 'Viagem começa hoje')).join(''),
+          'Nada marcado para hoje. Planeje no <strong onclick="goto(\'backlog\')">Registro</strong>.')}
+        ${sec('s-late', '⏰ Atrasado', nLate,
+          lateGoals.map(g => goalIt(g, D, `<span class="tl-late">${diff(g.deadline, today)} ${diff(g.deadline, today)===1?'dia':'dias'} de atraso</span>`)).join('') +
+          lateTasks.slice(-20).reverse().map(x => taskIt(x.k, x.t, today, `<button class="tl-act" onclick="tlMoveTask('${x.k}','${x.t.id}','${today}')" title="Trazer para hoje">↗ hoje</button>`)).join(''),
+          'Nada atrasado. 👏')}
+        ${sec('s-next', '📆 Próximos 7 dias', nNext, days.join(''), 'Semana livre por enquanto.')}
+        ${sec('s-ahead', '⚡ Dá para adiantar', nAhead, aheadHtml, 'Nada para adiantar agora.')}
+      </div>`;
+  }
+
+  // ---------- linha do tempo (Gantt) ----------
+  function ganttHtml(D){
+    const { today, goals, trips, assets, events, byId } = D;
+    const start = addDays(today, -14);
+    let endK = addDays(today, 45);
+    const consider = k => { if (k && k > endK && k <= addDays(today, 365)) endK = k; };
+    goals.forEach(g => consider(g.deadline)); trips.forEach(v => consider(v.dataFim||v.dataIni)); assets.forEach(a => consider(a.prazo)); events.forEach(e => consider(e.date));
+    endK = addDays(endK, 7);
+    const span = diff(start, endK);
+    const X = k => Math.max(0, Math.min(100, diff(start, k) / span * 100));
+    const inRange = k => k && k >= start && k <= endK;
+    // escala: meses + semanas
+    let ticks = '';
+    for (let i = 0; i <= span; i++){ const k = addDays(start, i); const d = parse(k);
+      if (d.getDate() === 1 || i === 0) ticks += `<span class="tl-mo" style="left:${X(k)}%">${MES[d.getMonth()]}${d.getMonth()===0||i===0?' '+String(d.getFullYear()).slice(2):''}</span>`;
+      if (d.getDay() === 1) ticks += `<span class="tl-wk" style="left:${X(k)}%"></span>`; }
+    const todayLine = `<span class="tl-now" style="left:${X(today)}%"><em>hoje</em></span>`;
+    const rows = [];
+    const row = (label, sub, cls, bars) => rows.push(`<div class="tl-row ${cls||''}"><div class="tl-lbl"><div class="tl-lbl-t" title="${esc(label)}">${esc(label)}</div>${sub?`<div class="tl-lbl-s">${sub}</div>`:''}</div><div class="tl-track">${bars}</div></div>`);
+    // missões por vertente (em ordem de escada)
+    CATS.forEach(cat => {
+      const list = goalLadderOrder(goals.filter(g => g.category === cat.key && g.deadline));
+      if (!list.length) return;
+      rows.push(`<div class="tl-grp ${cat.slug}"><span>${esc(cat.key)}</span></div>`);
+      list.forEach(g => {
+        const done = isGoalDone(g), p = D.gPct(g);
+        const prev = byId[goalAfterId(g)];
+        let s = (prev && prev.deadline && prev.deadline < g.deadline) ? prev.deadline : (g.deadline >= today ? today : g.deadline);
+        let e = g.deadline;
+        const late = !done && g.deadline < today;
+        if (late){ s = g.deadline; e = today; }
+        if (s < start) s = start;
+        if (e < start || s > endK){ if (!done) row(g.name||'(sem nome)', `${short(g.deadline)} · fora do período`, 'is-out', ''); return; }
+        const w = Math.max(1.2, X(e) - X(s));
+        const bar = `<div class="tl-bar ${cat.slug} ${done?'is-done':''} ${late?'is-late':''}" style="left:${X(s)}%;width:${w}%" onclick="achOpenGoal('${g.id}')" title="${esc(g.name||'')} · prazo ${short(g.deadline)} · ${p}%">
+            <span class="tl-fill" style="width:${late?100:p}%"></span></div>
+          <span class="tl-ms ${done?'is-done':''} ${late?'is-late':''}" style="left:${X(g.deadline)}%" title="Prazo ${short(g.deadline)}"></span>`;
+        const st = done ? '<b class="st-done">concluída</b>' : late ? `<b class="st-late">${diff(g.deadline, today)}d de atraso</b>` : `<b>${p}%</b>`;
+        row(g.name||'(sem nome)', `${st} · ${short(g.deadline)}${prev?' · depois de '+esc(prev.name||''):''}`, late?'row-late':'', bar);
+      });
+    });
+    // viagens
+    const tr = trips.filter(v => v.dataIni || v.dataFim);
+    if (tr.length){ rows.push(`<div class="tl-grp g-trip"><span>Viagens</span></div>`);
+      tr.forEach(v => { const s = v.dataIni || v.dataFim, e = v.dataFim || v.dataIni;
+        const bar = inRange(s) || inRange(e) ? `<div class="tl-bar g-trip" style="left:${X(s)}%;width:${Math.max(1.2, X(e)-X(s))}%" onclick="goto('assets');_assetSel=null;openViagem('${v.id}')" title="${esc(v.nome||'')}"><span class="tl-bar-t">✈️</span></div>` : '';
+        row(v.nome||'Viagem', `${short(s)} → ${short(e)}`, '', bar); }); }
+    // bens com prazo + eventos (marcos)
+    const ms = assets.filter(a => a.prazo && a.status !== 'Adquirido').map(a => ({k:a.prazo, t:a.nome||'Bem', ic:'🏛️'}))
+      .concat(events.filter(e => inRange(e.date)).map(e => ({k:e.date, t:e.title, ic:'📌'})));
+    if (ms.length){ rows.push(`<div class="tl-grp g-ms"><span>Marcos</span></div>`);
+      row('Eventos e bens', `${ms.length} ${ms.length===1?'marco':'marcos'}`, '', ms.filter(m => inRange(m.k)).map(m => `<span class="tl-pin" style="left:${X(m.k)}%" title="${esc(m.t)} · ${short(m.k)}">${m.ic}</span>`).join('')); }
+    if (!rows.length) return `<div class="tl-empty tl-gantt-empty">Coloque prazos nas missões (em Metas) para elas aparecerem na linha do tempo.</div>`;
+    return `<div class="tl-gantt"><div class="tl-gantt-in">
+        <div class="tl-row tl-axis"><div class="tl-lbl"></div><div class="tl-track">${ticks}</div></div>
+        <div class="tl-body">${rows.join('')}<div class="tl-overlay"><div class="tl-lbl"></div><div class="tl-track">${todayLine}</div></div></div>
+      </div></div>`;
+  }
+
+  const toggle = () => `<div class="cal-view-tg" role="tablist">
+      <button class="${view==='month'?'on':''}" onclick="setCalView('month')">📅 Calendário</button>
+      <button class="${view==='timeline'?'on':''}" onclick="setCalView('timeline')">📊 Timeline</button></div>`;
+
+  window.renderCalendarPage = function(){
+    const root = document.getElementById('calendar-root'); if (!root) return;
+    if (view !== 'timeline'){ _month(); root.insertAdjacentHTML('afterbegin', toggle()); return; }
+    const D = collect();
+    root.innerHTML = toggle() + listsHtml(D) +
+      `<section class="tl-gsec"><div class="tl-gantt-hd"><span>📊 Linha do tempo</span><small>cada barra vai do degrau anterior até o prazo da missão · ◆ prazo · linha rosa = hoje</small></div>` + ganttHtml(D) + `</section>`;
+    requestAnimationFrame(() => { const g = root.querySelector('.tl-gantt'); const n = root.querySelector('.tl-now');
+      if (g && n && g.scrollWidth > g.clientWidth) g.scrollLeft = Math.max(0, n.offsetLeft - 80); });
+  };
+  try { if (typeof curPage !== 'undefined' && curPage === 'calendar') renderCalendarPage(); } catch(e){}
+})();
+</script>
+<style id="agenda-timeline-style">
+.cal-view-tg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--gs-border);background:rgba(20,6,34,.85);margin-bottom:16px}
+.cal-view-tg button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:9px;border:none;background:transparent;color:var(--gs-text-2);cursor:pointer}
+.cal-view-tg button.on{background:linear-gradient(90deg,rgba(255,63,210,.28),rgba(255,179,71,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,63,210,.5)}
+.tl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tl-kpi{padding:14px 16px;border-radius:12px;border:1px solid var(--gs-border);background:rgba(22,7,38,.92)}
+.tl-kpi-n{font-family:var(--font-mono);font-size:24px;font-weight:700;color:#fff;line-height:1}
+.tl-kpi-l{font-family:var(--font-hud);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-top:8px;color:var(--gs-text-2)}
+.tl-kpi-s{font-size:11px;color:var(--gs-text-3);margin-top:2px}
+.tl-kpi.k-today{border-color:rgba(255,63,210,.45)}.tl-kpi.k-today .tl-kpi-n{color:#ff8ae2}
+.tl-kpi.k-late .tl-kpi-n{color:#ff5c7a}.tl-kpi.k-next .tl-kpi-n{color:#b98cff}.tl-kpi.k-ahead .tl-kpi-n{color:#1fe0b0}
+.tl-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.tl-sec{border:1px solid var(--gs-border);border-radius:14px;background:rgba(22,7,38,.92);overflow:hidden;display:flex;flex-direction:column;max-height:430px}
+.tl-sec-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-family:var(--font-hud);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text)}
+.tl-sec-hd b{font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--gs-text-2)}
+.tl-sec.s-late .tl-sec-hd{color:#ff8fa3}.tl-sec.s-late .tl-sec-hd b{background:rgba(255,92,122,.16);color:#ff5c7a}
+.tl-sec.s-today .tl-sec-hd b{background:rgba(255,63,210,.18);color:#ff8ae2}
+.tl-sec.s-ahead .tl-sec-hd b{background:rgba(31,224,176,.14);color:#1fe0b0}
+.tl-sec-b{padding:10px 12px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.tl-empty{font-size:12.5px;color:var(--gs-text-3);padding:10px 4px}
+.tl-empty strong{color:#ff8ae2;cursor:pointer}
+.tl-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);cursor:default}
+.tl-it.is-goal,.tl-it.is-ev,.tl-it[onclick]{cursor:pointer}
+.tl-it[onclick]:hover{border-color:rgba(255,63,210,.35)}
+.tl-it.is-done .tl-it-t{text-decoration:line-through;color:var(--gs-text-3)}
+.tl-chk{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(255,138,226,.5);background:transparent;color:#10062a;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tl-chk.on{background:linear-gradient(180deg,#ff8ae2,#ff3fd2);border-color:#ff3fd2}
+.tl-ic{flex:none;width:22px;text-align:center;font-size:15px}
+.tl-it-main{flex:1;min-width:0}
+.tl-it-t{font-size:13px;font-weight:500;color:var(--gs-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-it-s{font-family:var(--font-mono);font-size:10.5px;color:var(--gs-text-3);margin-top:2px}
+.tl-late{color:#ff5c7a}
+.tl-prog{height:3px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.tl-prog span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347)}
+.tl-pct{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:700;color:#ff8ae2}
+.tl-act{flex:none;font:inherit;font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,63,210,.4);background:rgba(255,63,210,.1);color:#ff8ae2;cursor:pointer;white-space:nowrap}
+.tl-act:hover{background:rgba(255,63,210,.22);color:#fff}
+.tl-day{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.tl-day-hd{font-family:var(--font-hud);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gs-text-2);padding:4px 2px 0}
+.tl-day-hd small{font-family:var(--font-mono);font-weight:400;color:var(--gs-text-3);margin-left:6px}
+/* linha do tempo */
+.tl-gsec{border:1px solid var(--gs-border);border-radius:14px;background:rgba(18,6,30,.94);overflow:hidden}
+.tl-gsec .tl-gantt{border:none;border-radius:0;border-top:1px solid rgba(255,255,255,.06)}
+.tl-lbl-s b{font-weight:700;color:#ff8ae2}.tl-lbl-s b.st-late{color:#ff5c7a}.tl-lbl-s b.st-done{color:#1fe0b0}
+.tl-gantt-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 16px}
+.tl-gantt-hd span{font-family:var(--font-hud);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text)}
+.tl-gantt-hd small{font-family:var(--font-mono);font-size:10.5px;color:var(--gs-text-3)}
+.tl-gantt{border:1px solid var(--gs-border);border-radius:14px;background:rgba(18,6,30,.94);overflow-x:auto}
+.tl-gantt-in{min-width:880px;position:relative}
+.tl-body{position:relative}
+.tl-row{display:grid;grid-template-columns:200px 1fr;align-items:center;min-height:40px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tl-lbl{position:sticky;left:0;z-index:3;padding:6px 12px;background:rgba(20,7,34,.98);border-right:1px solid rgba(255,255,255,.06);height:100%;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tl-lbl-t{font-size:12.5px;font-weight:600;color:var(--gs-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-lbl-s{font-family:var(--font-mono);font-size:9.5px;color:var(--gs-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tl-row.row-late .tl-lbl-t{color:#ff8fa3}
+.tl-row.is-out .tl-lbl-t{color:var(--gs-text-3)}
+.tl-track{position:relative;height:100%;min-height:40px}
+.tl-axis{min-height:30px;position:sticky;top:0;background:rgba(14,4,24,.98);z-index:4}
+.tl-axis .tl-lbl{background:rgba(14,4,24,.98)}
+.tl-mo{position:absolute;top:8px;transform:translateX(4px);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gs-text-2);white-space:nowrap}
+.tl-mo::before{content:'';position:absolute;left:-4px;top:-8px;height:30px;border-left:1px solid rgba(255,255,255,.14)}
+.tl-wk{position:absolute;bottom:0;height:6px;border-left:1px solid rgba(255,255,255,.12)}
+.tl-grp{padding:10px 12px 6px;font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cc,#b98cff);border-bottom:1px solid rgba(255,255,255,.04);position:sticky;left:0}
+.tl-grp.cat-ib{--cc:var(--gcat-ib,#8a6cff)}.tl-grp.cat-en{--cc:var(--gcat-en,#9b7edb)}.tl-grp.cat-ol{--cc:var(--gcat-ol,#4f9d7b)}.tl-grp.cat-sq{--cc:var(--gcat-sq,#c8923e)}.tl-grp.g-trip{--cc:#22d3ee}.tl-grp.g-ms{--cc:#ffb347}
+.tl-bar{position:absolute;top:50%;transform:translateY(-50%);height:20px;border-radius:6px;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--cc,#b98cff) 26%,transparent);border:1px solid color-mix(in srgb,var(--cc,#b98cff) 70%,transparent);min-width:8px}
+.tl-bar.cat-ib{--cc:var(--gcat-ib,#8a6cff)}.tl-bar.cat-en{--cc:var(--gcat-en,#9b7edb)}.tl-bar.cat-ol{--cc:var(--gcat-ol,#4f9d7b)}.tl-bar.cat-sq{--cc:var(--gcat-sq,#c8923e)}.tl-bar.g-trip{--cc:#22d3ee}
+.tl-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff3fd2,#ffb347);opacity:.85}
+.tl-bar.is-done{border-color:#1fe0b0;background:rgba(31,224,176,.2)}.tl-bar.is-done .tl-fill{background:#1fe0b0;opacity:.55}
+.tl-bar.is-late{border-color:#ff5c7a;background:rgba(255,92,122,.18)}.tl-bar.is-late .tl-fill{background:repeating-linear-gradient(135deg,rgba(255,92,122,.55) 0 6px,rgba(255,92,122,.25) 6px 12px);opacity:1}
+.tl-bar-t{position:relative;z-index:1;display:block;padding:0 7px;font-family:var(--font-mono);font-size:10px;font-weight:700;line-height:18px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tl-ms{position:absolute;top:50%;width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg);background:#ffb347;box-shadow:0 0 6px rgba(255,179,71,.8);pointer-events:none}
+.tl-ms.is-done{background:#1fe0b0;box-shadow:0 0 6px rgba(31,224,176,.8)}.tl-ms.is-late{background:#ff5c7a;box-shadow:0 0 6px rgba(255,92,122,.8)}
+.tl-pin{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:15px;cursor:default;filter:drop-shadow(0 0 4px rgba(255,179,71,.6))}
+.tl-overlay{position:absolute;inset:0;display:grid;grid-template-columns:200px 1fr;pointer-events:none}
+.tl-overlay .tl-lbl{visibility:hidden}
+.tl-now{position:absolute;top:0;bottom:0;border-left:2px solid #ff3fd2;box-shadow:0 0 10px rgba(255,63,210,.8)}
+.tl-now em{position:absolute;top:-1px;left:4px;font-style:normal;font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:#ff8ae2;background:rgba(14,4,24,.9);padding:1px 4px;border-radius:4px}
+.tl-gantt-empty{border:1px dashed var(--gs-border);border-radius:14px;padding:22px;text-align:center;background:rgba(18,6,30,.9)}
+@media(max-width:900px){
+  .tl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-cols{grid-template-columns:1fr}
+  .tl-sec{max-height:none}
+}
+@media(max-width:760px){
+  .tl-gantt-in{min-width:720px}
+  .tl-row,.tl-overlay{grid-template-columns:130px 1fr}
+  .tl-kpi{padding:12px}
+  .tl-kpi-n{font-size:20px}
+}
+</style>
+
 <!-- ============================================================
      ░▒▓ STARK REFINE — camada final do sistema visual ▓▒░
      Profundidade de superfície, vidro, bordas hairline, sombras
@@ -12788,6 +13062,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
     try{ if(typeof window.renderDashHud==='function' && document.getElementById('db-hud')) window.renderDashHud(); }catch(e){}
     try{ if(document.getElementById('db-today')) window.renderDashToday(); }catch(e){}
     try{ if(typeof curPage!=='undefined' && curPage==='backlog' && typeof renderBacklog==='function') renderBacklog(); }catch(e){}
+    try{ if(typeof curPage!=='undefined' && curPage==='calendar' && typeof renderCalendarPage==='function') renderCalendarPage(); }catch(e){}
     try{ if(typeof window.renderXPPage==='function' && typeof curPage!=='undefined' && curPage==='xp') window.renderXPPage(); }catch(e){}
   }
   window.dtRefresh = dtRefresh;
