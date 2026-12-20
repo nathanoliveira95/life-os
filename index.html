@@ -5287,46 +5287,14 @@ return new Promise(function(res,rej){
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="sb-logo"><span class="sb-brand" onclick="showHub()" title="Voltar aos módulos" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showHub()}">◇ OLIVER <b class="sb-modtag">LIFESTYLE</b></span><button class="sb-min-btn" onclick="toggleSidebar()" title="Recolher / expandir menu" aria-label="Recolher menu">«</button></div>
-  <div class="sb-group" data-g="home">
-    <div class="sb-label sb-toggle">💻 Home<span class="sb-caret">▾</span></div>
-    <div class="sb-group-items">
-      <div class="sb-item active" data-p="dashboard"><span class="ico">📊</span><span class="sep">|</span>Dashboard</div>
-      <div class="sb-item" data-p="goals"><span class="ico">🎯</span><span class="sep">|</span>Goals</div>
-      <div class="sb-item" data-p="calendar"><span class="ico">📅</span><span class="sep">|</span>Calendário</div>
-      <div class="sb-item" data-p="backlog"><span class="ico">📖</span><span class="sep">|</span>Backlog</div>
-      <div class="sb-item" data-p="notediario"><span class="ico">📝</span><span class="sep">|</span>Note Diário</div>
-      <div class="sb-item" data-p="council"><span class="ico">⚖️</span><span class="sep">|</span>Council</div>
-      <div class="sb-item" data-p="xp"><span class="ico">⚡</span><span class="sep">|</span>XP</div>
-      <div class="sb-item" data-p="completed"><span class="ico">🏆</span><span class="sep">|</span>Goals Completados</div>
-    </div>
-  </div>
-
-  <div class="sb-group" data-g="health">
-    <div class="sb-label sb-toggle" style="margin-top:14px">🩺 Health<span class="sb-caret">▾</span></div>
-    <div class="sb-group-items">
-      <div class="sb-item" data-p="bodydash"><span class="ico">📊</span><span class="sep">|</span>Dashboard</div>
-      <div class="sb-item" data-p="saude"><span class="ico">🏋️</span><span class="sep">|</span>Treino e Dieta</div>
-      <div class="sb-item" data-p="tasks100"><span class="ico">💯</span><span class="sep">|</span>100 Tasks</div>
-    </div>
-  </div>
-
-  <div class="sb-group" data-g="investments">
-    <div class="sb-label sb-toggle" style="margin-top:14px">📈 Investments<span class="sb-caret">▾</span></div>
-    <div class="sb-group-items">
-      <div class="sb-item" data-p="portfolio"><span class="ico">💼</span><span class="sep">|</span>Portfolio</div>
-      <div class="sb-item" data-p="investbl"><span class="ico">📥</span><span class="sep">|</span>Backlog Invest</div>
-      <div class="sb-item" data-p="controling"><span class="ico">💰</span><span class="sep">|</span>Controling</div>
-    </div>
-  </div>
-
-  <div class="sb-group" data-g="planning">
-    <div class="sb-label sb-toggle" style="margin-top:14px">📐 Planning<span class="sb-caret">▾</span></div>
-    <div class="sb-group-items">
-      <div class="sb-item" data-p="viagens"><span class="ico">✈️</span><span class="sep">|</span>Viagens</div>
-      <div class="sb-item" data-p="assets"><span class="ico">🏛️</span><span class="sep">|</span>Assets</div>
-      <div class="sb-item" data-p="processos"><span class="ico">📋</span><span class="sep">|</span>Entrevistas</div>
-    </div>
-  </div>
+  <nav class="sb-nav" aria-label="Áreas">
+    <div class="sb-item active" data-p="dashboard" data-g="hoje"><span class="ico">☀️</span><span class="sep">|</span>Hoje</div>
+    <div class="sb-item" data-p="goals" data-g="metas"><span class="ico">🎯</span><span class="sep">|</span>Metas</div>
+    <div class="sb-item" data-p="calendar" data-g="agenda"><span class="ico">📅</span><span class="sep">|</span>Agenda</div>
+    <div class="sb-item" data-p="saude" data-g="saude"><span class="ico">🏋️</span><span class="sep">|</span>Saúde</div>
+    <div class="sb-item" data-p="controling" data-g="financas"><span class="ico">💰</span><span class="sep">|</span>Finanças</div>
+    <div class="sb-item" data-p="processos" data-g="trabalho"><span class="ico">💼</span><span class="sep">|</span>Trabalho</div>
+  </nav>
 
   <!-- Rodapé: status de sync e botão de configuração -->
   <div class="sb-footer">
@@ -5346,7 +5314,7 @@ return new Promise(function(res,rej){
   <!-- DASHBOARD -->
   <div class="page active" id="page-dashboard">
     <div id="dash-viewport">
-      <div class="ph"><h1>Dashboard</h1><p>Central de comando</p></div>
+      <div class="ph"><h1>Hoje</h1><p>Seu dia em um lugar</p></div>
       <!-- 1 · Player HUD -->
       <div id="db-hud"></div>
       <!-- 2 · Objetivos (topo, carrossel) -->
@@ -5369,19 +5337,19 @@ return new Promise(function(res,rej){
 
   <!-- GOALS -->
   <div class="page" id="page-goals">
-    <div class="ph"><h1>Goals</h1><p>Metas organizadas por categoria — progresso calculado automaticamente do Backlog</p></div>
+    <div class="ph"><h1>Metas</h1><p>Metas organizadas por categoria — progresso calculado automaticamente do registro do dia</p></div>
     <div id="goals-cols" class="goal-cols"></div>
   </div>
 
   <!-- CALENDÁRIO — seção própria (nível de Home/Goals) -->
   <div class="page" id="page-calendar">
-    <div class="ph"><h1>📅 Calendário</h1><p>Prazos de metas e objetivos + seus próprios eventos — clique num dia para adicionar</p></div>
+    <div class="ph"><h1>📅 Agenda</h1><p>Prazos de metas e objetivos + seus próprios eventos — clique num dia para adicionar</p></div>
     <div id="calendar-root"></div>
   </div>
 
   <!-- BACKLOG -->
   <div class="page" id="page-backlog">
-    <div class="ph"><h1>Backlog</h1><p>Registre o que você fez em cada dia — os totais vão direto para o Goals</p></div>
+    <div class="ph"><h1>Registro do dia</h1><p>Registre o que você fez em cada dia — os totais vão direto para as Metas</p></div>
     <div class="bl-toolbar" id="backlog-toolbar"></div>
     <div class="tw">
       <table>
@@ -5395,13 +5363,13 @@ return new Promise(function(res,rej){
 
   <!-- GOALS COMPLETADOS -->
   <div class="page" id="page-completed">
-    <div class="ph"><h1>Goals Completados 🏆</h1><p>Missões e objetivos concluídos — atingiram 100% ou foram marcados como concluídos</p></div>
+    <div class="ph"><h1>Metas concluídas 🏆</h1><p>Missões e objetivos concluídos — atingiram 100% ou foram marcados como concluídos</p></div>
     <div id="completed-cols" class="goal-cols"></div>
   </div>
 
   <!-- NOTE DIÁRIO (visão de um dia por vez) -->
   <div class="page" id="page-notediario">
-    <div class="ph"><h1>Note Diário 📝</h1><p>Um dia por vez — registre o que importa</p></div>
+    <div class="ph"><h1>Diário 📝</h1><p>Um dia por vez — registre o que importa</p></div>
     <div class="nd-nav">
       <button class="btn btn-g" onclick="ndChangeDay(-1)">← Dia Anterior</button>
       <div class="nd-nav-date" id="nd-nav-date">—<span class="nd-nav-dow"></span></div>
@@ -5418,13 +5386,13 @@ return new Promise(function(res,rej){
 
   <!-- COUNCIL — revisão executiva periódica (dados reais) -->
   <div class="page" id="page-council">
-    <div class="ph"><h1>⚖️ Council</h1><p>Revisão executiva periódica — avaliação estruturada de alinhamento e performance</p></div>
+    <div class="ph"><h1>⚖️ Revisão</h1><p>Revisão periódica — como estão suas metas, o que ajustar</p></div>
     <div id="council-root"></div>
   </div>
 
   <!-- SAÚDE (Dieta + Treino + Progresso com foto) -->
   <div class="page" id="page-bodydash">
-    <div class="ph"><h1>Dashboard</h1><p>Peso, composição corporal e medidas atuais</p></div>
+    <div class="ph"><h1>Corpo</h1><p>Peso, composição corporal e medidas atuais</p></div>
     <div id="bodydash-root"></div>
   </div>
 
@@ -5479,7 +5447,7 @@ return new Promise(function(res,rej){
 
   <!-- 100 TASKS -->
   <div class="page" id="page-tasks100">
-    <div class="ph"><h1>100 Tasks 💯</h1><p>Desafios pessoais — cada ficha é uma missão</p></div>
+    <div class="ph"><h1>Desafios 💯</h1><p>Desafios pessoais — cada ficha é uma missão</p></div>
     <div class="flex ai g8 mb16" style="flex-wrap:wrap">
       <button class="btn btn-p" onclick="openT100Modal()">+ Nova Ficha</button>
       <span style="margin-left:auto;font-size:13px;color:var(--text2)">
@@ -5491,7 +5459,7 @@ return new Promise(function(res,rej){
 
   <!-- PORTFOLIO -->
   <div class="page" id="page-portfolio">
-    <div class="ph"><h1>Portfolio</h1><p>Patrimônio consolidado em Real (R$) — ativos em dólar convertidos pela sua premissa</p></div>
+    <div class="ph"><h1>Carteira</h1><p>Patrimônio consolidado em Real (R$) — ativos em dólar convertidos pela sua premissa</p></div>
     <div class="phud-bar">
       <div class="phud-fx">
         <label>Premissa de câmbio · USD → BRL</label>
@@ -5532,7 +5500,7 @@ return new Promise(function(res,rej){
 
   <!-- BACKLOG INVEST -->
   <div class="page" id="page-investbl">
-    <div class="ph"><h1>Backlog Invest</h1><p>Registre e edite seus investimentos — o Portfolio atualiza automaticamente</p></div>
+    <div class="ph"><h1>Lançamentos</h1><p>Registre e edite seus investimentos — a Carteira atualiza automaticamente</p></div>
     <div class="flex ai g8 mb16">
       <button class="btn btn-p" onclick="openPortModal()">+ Novo Investimento</button>
     </div>
@@ -5549,7 +5517,7 @@ return new Promise(function(res,rej){
 
   <!-- CONTROLING (mês único — ampliado com backlog integrado) -->
   <div class="page" id="page-controling">
-    <div class="ph"><h1>Controling</h1><p>Controle mensal de gastos — um mês por vez</p></div>
+    <div class="ph"><h1>Gastos do mês</h1><p>Controle mensal de gastos — um mês por vez</p></div>
     <div class="flex ai g8 mb24" style="flex-wrap:wrap">
       <button class="btn btn-g" onclick="changeCtrlMonth(-1)">← Mês Anterior</button>
       <span id="ctrl-month-lbl" style="font-size:16px;color:var(--accent-l);white-space:nowrap;min-width:220px;text-align:center;font-weight:700;font-family:var(--font-hud);letter-spacing:.1em"></span>
@@ -5571,7 +5539,7 @@ return new Promise(function(res,rej){
 
   <!-- ASSETS (Planning) — bens: carros, imóveis, etc. -->
   <div class="page" id="page-assets">
-    <div class="ph"><h1>Assets 🏛️</h1><p>Seus bens e metas de patrimônio — carro, apartamento e mais, com valor-alvo e quanto você já guardou</p></div>
+    <div class="ph"><h1>Patrimônio 🏛️</h1><p>Seus bens e metas de patrimônio — carro, apartamento e mais, com valor-alvo e quanto você já guardou</p></div>
     <div id="assets-root"></div>
   </div>
 
@@ -6072,10 +6040,36 @@ function disconnectSupa() {
   toast('🔌 Sincronização desativada — dados mantidos localmente');
 }
 
-// ===== NAVEGAÇÃO =====
+// ===== NAVEGAÇÃO — 6 áreas, cada uma com suas sub-abas =====
+const NAV_AREAS = {
+  hoje:     [['dashboard','Painel'],['notediario','Diário'],['backlog','Registro']],
+  metas:    [['goals','Em andamento'],['tasks100','Desafios'],['completed','Concluídas'],['council','Revisão']],
+  agenda:   [['calendar','Agenda']],
+  saude:    [['saude','Treino e Dieta'],['bodydash','Corpo']],
+  financas: [['controling','Gastos'],['portfolio','Carteira'],['investbl','Lançamentos'],['assets','Patrimônio'],['viagens','Viagens']],
+  trabalho: [['processos','Entrevistas']],
+  xp:       [['xp','XP']]
+};
+const PAGE_AREA = {}; Object.keys(NAV_AREAS).forEach(a => NAV_AREAS[a].forEach(p => PAGE_AREA[p[0]] = a));
+const NAV_LAST = {}; // última sub-aba visitada em cada área
+(function buildSubnav(){
+  Object.keys(NAV_AREAS).forEach(a => {
+    const tabs = NAV_AREAS[a];
+    tabs.forEach(([pid]) => {
+      const pg = document.getElementById('page-' + pid); if (!pg) return;
+      let html;
+      if (a === 'xp') html = `<button type="button" class="subnav-btn subnav-back" onclick="goto('dashboard')">← Hoje</button>`;
+      else if (tabs.length < 2) return;
+      else html = tabs.map(([p, label]) => `<button type="button" class="subnav-btn${p===pid?' active':''}" onclick="goto('${p}')">${label}</button>`).join('');
+      const nav = document.createElement('div'); nav.className = 'subnav'; nav.setAttribute('role','tablist'); nav.innerHTML = html;
+      const host = (pg.firstElementChild && pg.firstElementChild.id === 'dash-viewport') ? pg.firstElementChild : pg; // o Painel tem um contêiner próprio
+      host.insertBefore(nav, host.firstChild);
+    });
+  });
+})();
 document.querySelectorAll('.sb-item').forEach(el => {
   el.addEventListener('click', () => {
-    goto(el.dataset.p);
+    goto(NAV_LAST[el.dataset.g] || el.dataset.p);
     // Em mobile, fecha o drawer ao escolher uma página
     if (window.matchMedia('(max-width: 820px)').matches) toggleMobNav(false);
   });
@@ -6119,7 +6113,7 @@ function goto(page) {
         setTimeout(()=>fx.classList.remove('run'), 700);
       }
       // Pulso no item clicado da sidebar
-      const sb = document.querySelector('.sb-item[data-p="'+page+'"]');
+      const sb = document.querySelector('.sb-item[data-g="'+(PAGE_AREA[page]||'')+'"]');
       if (sb){
         sb.classList.remove('nav-flash'); void sb.offsetWidth;
         sb.classList.add('nav-flash');
@@ -6128,10 +6122,12 @@ function goto(page) {
     }
   }catch(_){}
 
-  document.querySelectorAll('.sb-item').forEach(e => e.classList.toggle('active', e.dataset.p === page));
+  if (PAGE_AREA[page] && PAGE_AREA[page] !== 'xp') NAV_LAST[PAGE_AREA[page]] = page;
+  document.querySelectorAll('.sb-item').forEach(e => e.classList.toggle('active', e.dataset.g === PAGE_AREA[page]));
   document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === 'page-' + page));
   // Para auto-refresh do BTC quando sai da página Portfolio
   if (curPage === 'portfolio' && page !== 'portfolio') { try{ stopPortfolioAutoRefresh(); }catch(_){} }
+  if (curPage !== page) { try{ const m=document.querySelector('.main'); if(m) m.scrollTop=0; window.scrollTo(0,0); }catch(_){} }
   curPage = page;
   const fn = { dashboard:renderDash, goals:renderGoals, calendar:(typeof renderCalendarPage==='function'?renderCalendarPage:null), completed:renderCompleted, backlog:renderBacklog, saude:renderSaude, bodydash:(typeof renderBodyDash==='function'?renderBodyDash:null), portfolio:renderPortfolio, controling:renderControling, tasks100:renderTasks100, notediario:renderNoteDiario, council:(typeof renderCouncil==='function'?renderCouncil:null), xp:(typeof renderXPPage==='function'?renderXPPage:null), investbl:renderInvestBL, viagens:(typeof renderViagens==='function'?renderViagens:null), processos:(typeof renderProcessos==='function'?renderProcessos:null), assets:(typeof renderAssets==='function'?renderAssets:null) };
   fn[page]?.();
@@ -6275,7 +6271,7 @@ function renderDashHighlights() {
     const pct  = Math.max(0, Math.min(100, parseInt(heroObj.progress)||0));
     const hasP = pct > 0;
     return `
-      <div class="hl2-hero ${slug}" onclick="goto('goals')" title="Abrir Goals">
+      <div class="hl2-hero ${slug}" onclick="goto('goals')" title="Abrir Metas">
         ${imgBlock(heroObj.image,'◆')}
         <div class="hl2-body">
           <div class="hl2-tag">◆ Objetivo Principal · ${esc(heroObj.cat)}</div>
@@ -6284,10 +6280,10 @@ function renderDashHighlights() {
             <div class="hl2-pw"><div class="hl2-pb" style="width:${pct}%"></div></div>
             <span class="hl2-pct${hasP?'':' muted'}">${hasP?pct+'%':'—'}</span>
           </div>
-          <div class="hl2-sub">${hasP?'Progresso':'Defina o progresso em Goals'}${heroObj.deadline?` · Prazo: ${fmtD(heroObj.deadline)}`:''}</div>
+          <div class="hl2-sub">${hasP?'Progresso':'Defina o progresso em Metas'}${heroObj.deadline?` · Prazo: ${fmtD(heroObj.deadline)}`:''}</div>
         </div>
       </div>`;
-  })() : `<div class="hl2-hero hl2-empty" onclick="goto('goals')"><div class="hl2-empty-in"><div class="hl2-empty-ico">◆</div><div>Fixe seu <strong>Objetivo principal</strong> em Goals (★) para destacá-lo aqui.</div></div></div>`;
+  })() : `<div class="hl2-hero hl2-empty" onclick="goto('goals')"><div class="hl2-empty-in"><div class="hl2-empty-ico">◆</div><div>Fixe seu <strong>Objetivo principal</strong> em Metas (★) para destacá-lo aqui.</div></div></div>`;
 
   // ---- HERO: Goal principal ----
   const goalHero = heroGoal ? (() => {
@@ -6296,7 +6292,7 @@ function renderDashHighlights() {
     const done   = goalDone(heroGoal.id);
     const pct    = target > 0 ? Math.min(100, Math.round(done/target*100)) : 0;
     return `
-      <div class="hl2-hero ${slug}" onclick="goto('goals')" title="Abrir Goals">
+      <div class="hl2-hero ${slug}" onclick="goto('goals')" title="Abrir Metas">
         ${imgBlock(heroGoal.image,'🎯')}
         <div class="hl2-body">
           <div class="hl2-tag">🎯 Goal Principal · ${esc(heroGoal.category||'')}</div>
@@ -6308,7 +6304,7 @@ function renderDashHighlights() {
           <div class="hl2-sub">${done} / ${target||'—'}${heroGoal.deadline?` · Prazo: ${fmtD(heroGoal.deadline)}`:''}</div>
         </div>
       </div>`;
-  })() : `<div class="hl2-hero hl2-empty" onclick="goto('goals')"><div class="hl2-empty-in"><div class="hl2-empty-ico">🎯</div><div>Fixe seu <strong>Goal principal</strong> em Goals (★) para destacá-lo aqui.</div></div></div>`;
+  })() : `<div class="hl2-hero hl2-empty" onclick="goto('goals')"><div class="hl2-empty-in"><div class="hl2-empty-ico">🎯</div><div>Fixe sua <strong>Meta principal</strong> em Metas (★) para destacá-lo aqui.</div></div></div>`;
 
   // ---- Secundários (cards compactos) ----
   const secGoalCards = restGoals.map(g => {
@@ -6317,7 +6313,7 @@ function renderDashHighlights() {
     const slug = catSlug(g.category);
     const thumb = g.image?`<div class="hl-thumb" style="background-image:url('${g.image}')"></div>`:'';
     return `
-      <div class="hl-card hl-goal ${slug}" onclick="goto('goals')" title="Abrir Goals">
+      <div class="hl-card hl-goal ${slug}" onclick="goto('goals')" title="Abrir Metas">
         ${thumb}
         <div class="hl-tag">${esc(g.category||'')}</div>
         <div class="hl-title">${esc(g.name)||'(sem nome)'}</div>
@@ -6336,7 +6332,7 @@ function renderDashHighlights() {
     const thumb = o.image?`<div class="hl-thumb" style="background-image:url('${o.image}')"></div>`:'';
     const dl = o.deadline ? `<div class="hl-sub">Prazo: ${fmtD(o.deadline)}</div>` : '';
     return `
-      <div class="hl-card hl-obj ${slug}" onclick="goto('goals')" title="Abrir Goals">
+      <div class="hl-card hl-obj ${slug}" onclick="goto('goals')" title="Abrir Metas">
         ${thumb}
         <div class="hl-tag">${esc(o.cat)} · Objetivo ${o.idx+1}</div>
         <div class="hl-title">${esc(o.txt)}</div>
@@ -6349,7 +6345,7 @@ function renderDashHighlights() {
   const secBlock = (restObjs.length || restGoals.length) ? `
     <div class="hl2-sec-wrap">
       ${restObjs.length?`<div class="hl-sec"><div class="hl-sec-hd"><span class="hl-sec-title">◆ Outros Objetivos</span></div><div class="hl-grid">${secObjCards}</div></div>`:''}
-      ${restGoals.length?`<div class="hl-sec"><div class="hl-sec-hd"><span class="hl-sec-title">🔥 Outros Goals</span></div><div class="hl-grid">${secGoalCards}</div></div>`:''}
+      ${restGoals.length?`<div class="hl-sec"><div class="hl-sec-hd"><span class="hl-sec-title">🔥 Outras metas</span></div><div class="hl-grid">${secGoalCards}</div></div>`:''}
     </div>` : '';
 
   host.innerHTML = `
@@ -6383,7 +6379,7 @@ function renderGoalsHeatmap(){
   if (!host) return;
   const goals = LS.goals.get();
   if (!goals.length){
-    host.innerHTML = `<div class="ghm-empty">Nenhuma meta ainda. Crie metas em <strong>Goals</strong> para ver o mapa de progresso.</div>`;
+    host.innerHTML = `<div class="ghm-empty">Nenhuma meta ainda. Crie metas em <strong>Metas</strong> para ver o mapa de progresso.</div>`;
     return;
   }
   const shownCats = CATS.filter(c => goalsHmFilter === 'all' || c.key === goalsHmFilter);
@@ -6509,7 +6505,7 @@ function renderDash() {
   const pendTarget = pendList.includes('treino') || pendList.includes('dieta') ? 'saude' : (pendList.includes('note') ? 'notediario' : 'dashboard');
 
   document.getElementById('db-cards').innerHTML = `
-    <div class="card card-clickable" onclick="goto('goals')" style="cursor:pointer" title="Ir para Goals">
+    <div class="card card-clickable" onclick="goto('goals')" style="cursor:pointer" title="Ir para Metas">
       <div class="card-ico">🎯</div>
       <div class="card-lbl">Progresso Médio (Goals Ativos)</div>
       <div class="card-val" style="color:var(--accent-l)">${avgProg}%</div>
@@ -12076,7 +12072,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
     const streak=(typeof _calcStreak==='function')?_calcStreak(LS.saude.get()||{},'treino'):0;
     host.innerHTML = `
       <div class="dhud">
-        <div class="dhud-seg dhud-lvlseg">
+        <div class="dhud-seg dhud-lvlseg" onclick="goto('xp')" title="Ver XP e regras" role="button" tabindex="0" style="cursor:pointer">
           <div class="dhud-lvl"><span class="dhud-lvl-k">LEVEL</span><span class="dhud-lvl-n">${L.level}</span></div>
           <div class="dhud-xp">
             <div class="dhud-xpbar"><div class="dhud-xpfill" style="width:${L.pct}%"></div></div>
@@ -12118,7 +12114,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
     list.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
     const inner = list.length ? list.map(o=>{
       const pct=Math.max(0,Math.min(100,parseInt(o.progress)||0)); const hasP=pct>0;
-      return `<div class="dcar-slide ${slugOf(o.cat)}" onclick="goto('goals')" title="Abrir Goals">
+      return `<div class="dcar-slide ${slugOf(o.cat)}" onclick="goto('goals')" title="Abrir Metas">
         ${o.image?`<div class="dcar-img" style="background-image:url('${o.image}')"></div>`:`<div class="dcar-img dcar-img-ph"><span>&#9670;</span></div>`}
         <div class="dcar-body">
           <div class="dcar-tag">${o.pinned?'&#9733; ':''}${esct(o.cat)}</div>
@@ -12127,7 +12123,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           <div class="dcar-sub">${hasP?'Progresso':'Defina o progresso em Goals'}${o.deadline?` &middot; ${fmtDate(o.deadline)}`:''}</div>
         </div>
       </div>`;
-    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#9670;</div>Nenhum objetivo ainda. Crie e fixe (&#9733;) em <strong>Goals</strong>.</div>`;
+    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#9670;</div>Nenhum objetivo ainda. Crie e fixe (&#9733;) em <strong>Metas</strong>.</div>`;
     host.innerHTML = block('&#9670; Objetivos Principais','db-obj-track',list.length,inner);
   };
 
@@ -12144,7 +12140,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
     const inner = goals.length ? goals.map(g=>{
       const target=parseFloat(g.target)||0; const done=(typeof goalDone==='function')?goalDone(g.id):0;
       const pct=target>0?Math.min(100,Math.round(done/target*100)):0; const pinned=pins.includes(g.id);
-      return `<div class="dcar-slide ${slugOf(g.category)}" onclick="goto('goals')" title="Abrir Goals">
+      return `<div class="dcar-slide ${slugOf(g.category)}" onclick="goto('goals')" title="Abrir Metas">
         ${g.image?`<div class="dcar-img" style="background-image:url('${g.image}')"></div>`:`<div class="dcar-img dcar-img-ph"><span>&#127919;</span></div>`}
         <div class="dcar-body">
           <div class="dcar-tag">${pinned?'&#9733; ':''}${esct(g.category||'')}${g.priority==='Tier 1º'?' &middot; <span class="dcar-tier">TIER 1</span>':''}</div>
@@ -12153,8 +12149,8 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           <div class="dcar-sub">${done} / ${target||'&mdash;'}${g.deadline?` &middot; ${fmtDate(g.deadline)}`:''}</div>
         </div>
       </div>`;
-    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#127919;</div>Nenhum goal ativo. Crie em <strong>Goals</strong>.</div>`;
-    host.innerHTML = block('&#127919; Goals','db-goal-track',goals.length,inner);
+    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#127919;</div>Nenhuma meta ativa. Crie em <strong>Metas</strong>.</div>`;
+    host.innerHTML = block('&#127919; Metas','db-goal-track',goals.length,inner);
   };
 
   // ---- Note compacto (mesma fonte: LS.notediario) ----
@@ -12406,7 +12402,7 @@ body.is-mobile.rb-open #rbReopen{display:none}
     // Uso de espaço: sem prazos → recolhe o painel (conteúdo ocupa a largura), salvo se o usuário abriu
     if(!items.length){
       if(!rbForceShown) document.body.classList.add('rb-empty');
-      host.innerHTML=`<div class="dl-empty"><span class="dl-empty-ico">🗓️</span>Sem prazos futuros.<br>Defina prazos em <strong>Goals</strong> ou crie eventos no <strong>Calendário</strong>.</div>`;
+      host.innerHTML=`<div class="dl-empty"><span class="dl-empty-ico">🗓️</span>Sem prazos futuros.<br>Defina prazos em <strong>Metas</strong> ou crie eventos na <strong>Agenda</strong>.</div>`;
       return;
     }
     document.body.classList.remove('rb-empty'); rbForceShown=false;
@@ -13815,6 +13811,20 @@ body.in-toefl #module-toefl{background:var(--vc-scene) !important;background-att
 .btn-p,.btn.btn-p{background:linear-gradient(135deg,#ff3fd2 0%,#ff6f91 55%,#ff9f43 100%) !important;border-color:transparent !important;color:#fff !important;
   text-shadow:0 1px 2px rgba(80,0,50,.35);box-shadow:0 6px 22px rgba(255,63,210,.3),inset 0 1px 0 rgba(255,255,255,.25) !important}
 .btn-p:hover,.btn.btn-p:hover{filter:brightness(1.08) saturate(1.1);box-shadow:0 8px 28px rgba(255,63,210,.42),inset 0 1px 0 rgba(255,255,255,.3) !important}
+
+/* menu enxuto (6 áreas) e sub-abas de cada área */
+.sb-nav{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.sb-nav .sb-item{font-size:14px;padding-top:11px;padding-bottom:11px}
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:4px;border-radius:12px;width:fit-content;max-width:100%;
+  background:rgba(22,8,40,.6);border:1px solid rgba(255,63,210,.14)}
+.subnav-btn{appearance:none;border:0;background:transparent;color:#b9a3cf;font:600 12.5px/1 var(--font,Inter,sans-serif);letter-spacing:.01em;
+  padding:9px 14px;border-radius:9px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap}
+.subnav-btn:hover{color:#fff;background:rgba(255,63,210,.1)}
+.subnav-btn.active{color:#fff;background:linear-gradient(135deg,rgba(255,63,210,.32),rgba(255,159,67,.22));box-shadow:inset 0 0 0 1px rgba(255,63,210,.45),0 4px 14px rgba(255,63,210,.18)}
+.subnav-back{color:#ff8ae2}
+body.is-mobile .subnav{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.is-mobile .subnav::-webkit-scrollbar{display:none}
+.dhud-lvlseg{transition:filter .15s}.dhud-lvlseg:hover{filter:brightness(1.15)}
 
 /* cards: vidro roxo com brilho rosa no hover */
 .card:hover,.gcard:hover{border-color:rgba(255,63,210,.32) !important}
