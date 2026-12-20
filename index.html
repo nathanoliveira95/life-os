@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0418">
 <meta name="color-scheme" content="dark">
@@ -4522,7 +4522,7 @@ window.enterModule=enterModule; window.showHub=showHub; window.hubEnter=hubEnter
   radial-gradient(ellipse 62% 48% at 50% 34%,rgba(11,4,24,.58),rgba(11,4,24,.18) 62%,transparent 78%),
   linear-gradient(180deg,rgba(11,4,24,.62) 0%,rgba(11,4,24,.08) 34%,transparent 70%,rgba(11,4,24,.55) 100%)}
 #hub-screen .hub-inner{position:relative;z-index:2}
-#hub-screen.has-car{background:#0b0418}
+#hub-screen.has-car{background:var(--vc-scene)}
 #hub-screen.has-car .hub-block{background:rgba(16,7,32,.78);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
 #hub-screen.has-car .hub-block.soon{background:rgba(16,7,32,.55)}
 #hub-screen.has-car .hub-title,#hub-screen.has-car .hub-brand{text-shadow:0 2px 24px rgba(0,0,0,.7)}
@@ -4551,7 +4551,7 @@ window.enterModule=enterModule; window.showHub=showHub; window.hubEnter=hubEnter
 @media(max-width:600px){.hubcar-credit{left:12px;right:12px;bottom:6px;font-size:8px;text-align:right}}
 
 /* ===== tema Vice City (roxo Miami) enquanto o 3D está ativo ===== */
-#hub-screen.has-car{background:#0b0418}
+#hub-screen.has-car{background:var(--vc-scene)}
 #hub-screen.has-car .hubcar-vig{background:
   radial-gradient(ellipse 62% 46% at 50% 30%,rgba(11,4,24,.62),rgba(11,4,24,.16) 62%,transparent 78%),
   linear-gradient(180deg,rgba(11,4,24,.55) 0%,rgba(11,4,24,.05) 36%,transparent 70%,rgba(11,4,24,.5) 100%)}
@@ -4619,14 +4619,15 @@ function sync(){
   if(!ready()){ if(eng) eng.stop(); if(document.getElementById('oliv-boot') && !hub.classList.contains('hub-hidden')) setTimeout(sync,400); return; }
   if(eng){ eng.start(); return; }
   if(loading) return; loading=true; hud.style.opacity='1'; setHud(0,'CARREGANDO');
-  Promise.all(['three','three/addons/loaders/GLTFLoader.js','three/addons/loaders/DRACOLoader.js',
+  idle(function(){ Promise.all(['three','three/addons/loaders/GLTFLoader.js','three/addons/loaders/DRACOLoader.js',
     'three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/RenderPass.js','three/addons/postprocessing/UnrealBloomPass.js','three/addons/postprocessing/OutputPass.js']
     .map(function(u){ return import(u); }))
     .then(function(m){ return createEngine({THREE:m[0],GLTFLoader:m[1].GLTFLoader,DRACOLoader:m[2].DRACOLoader,
       EffectComposer:m[3].EffectComposer,RenderPass:m[4].RenderPass,UnrealBloomPass:m[5].UnrealBloomPass,OutputPass:m[6].OutputPass},cv); })
     .then(function(e){ eng=e; loading=false; sync(); })
-    .catch(function(e){ failed=true; loading=false; console.warn('[hubcar] 3D indisponível',e); sync(); });
+    .catch(function(e){ failed=true; loading=false; console.warn('[hubcar] 3D indisponível',e); sync(); }); });
 }
+function idle(fn){ if('requestIdleCallback' in window) requestIdleCallback(fn,{timeout:1200}); else setTimeout(fn,300); }
 ctrl.addEventListener('click', function(ev){
   var b=ev.target.closest('button'); if(!b) return;
   if(b.dataset.a==='toggle'){ setEnabled(!enabled()); sync(); }
@@ -4644,7 +4645,7 @@ renderer.setClearColor(BG,1);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.0;
 renderer.localClippingEnabled=true;
-var PR=Math.min(window.devicePixelRatio||1, 1.5);
+var PR=Math.min(window.devicePixelRatio||1, 1.25);
 renderer.setPixelRatio(PR);
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(FOG, 16, 44);
@@ -4655,7 +4656,7 @@ var world=new THREE.Group(); scene.add(world);
 var turn=new THREE.Group(); world.add(turn); // "toca-discos": o carro gira, a câmera fica
 
 /* ---------- pós-processamento: MSAA 4x + bloom neon + tone mapping ---------- */
-var composer=new X.EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
+var composer=new X.EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:2}));
 composer.addPass(new X.RenderPass(scene,camera));
 var bloom=new X.UnrealBloomPass(new THREE.Vector2(256,256),0.38,0.55,1.15);
 composer.addPass(bloom);
@@ -4720,7 +4721,7 @@ function rng(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>
 function texFrom(c){ var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
 function skylineTex(){
   // skyline distante: 3 camadas com perspectiva atmosférica, fachadas pegando o pôr do sol, janelas e neon
-  var W=4096,H=512,c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'), r=rng(911), NEON=['#ff4fd8','#45e8ff','#ffb35c','#b46bff'];
+  var W=2048,H=256,c=document.createElement('canvas'); c.width=W; c.height=H; var g0=c.getContext('2d'); g0.scale(0.5,0.5); W=4096; H=512; var g=g0, r=rng(911), NEON=['#ff4fd8','#45e8ff','#ffb35c','#b46bff'];
   function layer(base,lite,minH,maxH,minW,maxW,lit,neon,gap){
     for(var x=-10;x<W;){
       var w=minW+r()*(maxW-minW), h=minH+Math.pow(r(),2.2)*(maxH-minH), y=H-h;
@@ -4828,7 +4829,7 @@ var ambShadow=(function(){ var c=document.createElement('canvas'); c.width=c.hei
 /* ---------- luz direta: só neon lateral (o contraluz do sol vem do céu refletido) ---------- */
 scene.add(new THREE.HemisphereLight(0x5a2dbf,0x0c0416,0.22));
 function spot(col,k,p){ var s=new THREE.SpotLight(col,k,26,0.5,0.85,1.6); s.position.copy(p); scene.add(s); scene.add(s.target); return s; }
-var neonL=spot(0xff2bd6,16,new V3(-RIGHT.x*7+CAM.x*3,1.6,-RIGHT.z*7+CAM.z*3)), neonR=spot(0x2ee6ff,14,new V3(RIGHT.x*7+CAM.x*3,1.4,RIGHT.z*7+CAM.z*3));
+// (sem luzes pontuais: os neons já vêm refletidos do ambiente; luz pontual em verniz gera pontos estourados no bloom)
 
 /* ---------- câmera ---------- */
 var W=1,H=1,dBase=11;
@@ -4836,9 +4837,9 @@ function resize(){
   W=window.innerWidth; H=window.innerHeight;
   renderer.setPixelRatio(PR); renderer.setSize(W,H,false);
   composer.setPixelRatio(PR); composer.setSize(W,H);
-  reflRT.setSize(Math.max(2,Math.round(W*PR/2)),Math.max(2,Math.round(H*PR/2))); reflTmp.setSize(reflRT.width,reflRT.height);
+  reflRT.setSize(Math.max(2,Math.round(W*PR/3)),Math.max(2,Math.round(H*PR/3))); reflTmp.setSize(reflRT.width,reflRT.height);
   resU.value.set(W*PR,H*PR);
-  bloom.setSize(Math.round(W*PR/2),Math.round(H*PR/2));
+  bloom.setSize(Math.round(W*PR/3),Math.round(H*PR/3));
   camera.aspect=W/H;
   var asp=camera.aspect;
   dBase=asp<1?Math.min(25,14.5/asp):Math.min(34,Math.max(12,21/asp));
@@ -5043,7 +5044,7 @@ function renderReflection(){
   renderer.setRenderTarget(reflRT); renderer.clear(); renderer.render(scene,camera);
   world.scale.y=1; floor.visible=shadow.visible=ambShadow.visible=true;
   // esticado na vertical, como neon refletido em rua molhada
-  blur(reflRT,reflTmp,0.9,2.0); blur(reflRT,reflTmp,1.3,3.6); blur(reflRT,reflTmp,1.0,2.4);
+  blur(reflRT,reflTmp,0.8,2.2); blur(reflRT,reflTmp,1.1,3.2);
 }
 function renderShadow(){
   var hv=holoG.visible, ry=turn.rotation.y; holoG.visible=false; turn.rotation.y=0; floor.visible=shadow.visible=ambShadow.visible=false;
@@ -5067,10 +5068,14 @@ function degrade(){
   if(tier===2){ tier=1; useBloom=false; bloom.enabled=false; PR=1; resize(); }
   else if(tier===1){ tier=0; useReflect=false; reflU.value=0; }
 }
+var acc=0;
 function frame(now){
   if(!running) return;
   raf=requestAnimationFrame(frame);
-  var raw=last?(now-last)/1000:0, dt=last?Math.min(raw,0.05):0.016; last=now;
+  var raw=last?(now-last)/1000:0; last=now;
+  // montagem pronta: o carro só gira devagar → 30 quadros/s bastam (metade do trabalho da placa de vídeo)
+  if(T>END+0.5 && !reduce){ acc+=raw; if(acc<1/31) return; raw=acc; acc=0; }
+  var dt=raw?Math.min(raw,0.05):0.016;
   if(raw>0 && tier>0){ pt_+=raw; pn_++; if(pn_===45){ if(pt_/pn_>0.042) degrade(); pt_=0; pn_=0; } }
   if(!reduce){ T+=dt*SPEED; secs+=dt; orbit+=dt*(2*Math.PI/100); }
   apply(Math.min(T,END+3));
@@ -5087,7 +5092,7 @@ return new Promise(function(res,rej){
   draco.dispose();
   apply(T); draw();
   return {
-    start:function(){ if(running) return; running=true; last=0; if(reduce){ apply(T); draw(); running=false; return; } raf=requestAnimationFrame(frame); },
+    start:function(){ if(running) return; running=true; last=0; acc=0; if(reduce){ apply(T); draw(); running=false; return; } raf=requestAnimationFrame(frame); },
     stop:function(){ running=false; cancelAnimationFrame(raf); },
     replay:function(){ T=reduce?END:0; shadowDone=false; apply(T); draw(); }
   };
@@ -13771,6 +13776,7 @@ body.is-mobile #mobSync .sync-dot{width:7px;height:7px}
   --vc-pink:#ff3fd2; --vc-pink-l:#ff8ae2; --vc-violet:#b46bff; --vc-orange:#ff9f43; --vc-peach:#ffb35c; --vc-teal:#2ee6ff;
   --vc-sunset:linear-gradient(92deg,#ffb35c 0%,#ff6f91 36%,#ff3fd2 64%,#b46bff 100%);
   --vc-sky:linear-gradient(180deg,#09021a 0%,#0e0420 34%,#1a0730 58%,#330c45 80%,#571453 100%);
+  --vc-city:url(assets/vice/city.webp); --vc-palm-l:url(assets/vice/palm-l.webp); --vc-palm-r:url(assets/vice/palm-r.webp); --vc-sun:url(assets/vice/sun.webp);
   --vc-scene:
     var(--vc-palm-l,none) left -3vh bottom -1vh/auto 54vh no-repeat,
     var(--vc-palm-r,none) right -2vh bottom -1vh/auto 46vh no-repeat,
@@ -13839,77 +13845,10 @@ body.in-toefl #module-toefl{background:var(--vc-scene) !important;background-att
 }
 </style>
 <script id="theme-vice-script">
-// Desenha uma vez o cenário (skyline, palmeiras e sol retrô) e aplica como fundo do site.
-(function(){
-  function rng(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
-  function cnv(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
-  function city(){
-    var W=2400,H=360,c=cnv(W,H),g=c.getContext('2d'),r=rng(1984),NEON=['#ff4fd8','#45e8ff','#ffb35c','#b46bff'];
-    function layer(base,lite,minH,maxH,minW,maxW,lit,neon,gap){
-      for(var x=-10;x<W;){
-        var w=minW+r()*(maxW-minW), h=minH+Math.pow(r(),2.1)*(maxH-minH), y=H-h;
-        var gr=g.createLinearGradient(x,0,x+w,0); gr.addColorStop(0,base); gr.addColorStop(.7,base); gr.addColorStop(1,lite);
-        g.fillStyle=gr; g.fillRect(x,y,w,h);
-        if(r()<.3){ var sw=w*.6; g.fillRect(x+(w-sw)/2,y-h*.07,sw,h*.07); }
-        if(h>maxH*.55 && r()<.5){ g.fillStyle=base; g.fillRect(x+w/2-1,y-h*.18,2,h*.18); g.fillStyle='rgba(255,50,80,.95)'; g.beginPath(); g.arc(x+w/2,y-h*.18,1.8,0,6.3); g.fill(); }
-        for(var wy=y+5;wy<H-3;wy+=5) for(var wx=x+2;wx<x+w-3;wx+=4) if(r()<lit){ var n=r(); g.fillStyle=n<.6?'rgba(255,205,140,.8)':n<.82?'rgba(255,110,220,.85)':'rgba(120,235,255,.85)'; g.fillRect(wx,wy,1.6,2.2); }
-        if(neon && r()<.3){ var nc=NEON[Math.floor(r()*NEON.length)]; g.save(); g.strokeStyle=nc; g.lineWidth=1.4; g.shadowColor=nc; g.shadowBlur=10; g.beginPath(); g.moveTo(x+1,y+1); g.lineTo(x+w-1,y+1); g.stroke(); g.restore(); }
-        x+=w+r()*gap;
-      }
-    }
-    g.globalAlpha=.75; layer('#4a1a48','#7a3258',18,120,14,34,.02,false,3);
-    g.globalAlpha=.88; layer('#260b33','#4c1a44',26,190,12,40,.05,false,4);
-    g.globalAlpha=1;   layer('#10041a','#33102f',30,260,14,46,.1,true,6);
-    var hz=g.createLinearGradient(0,H-70,0,H); hz.addColorStop(0,'rgba(255,110,150,0)'); hz.addColorStop(1,'rgba(255,110,150,.32)'); g.fillStyle=hz; g.fillRect(0,H-70,W,70);
-    return c;
-  }
-  function palm(seed,lean,flip){
-    var W=512,H=1024,c=cnv(W,H),g=c.getContext('2d'),r=rng(seed),col='#07020d';
-    if(flip){ g.translate(W,0); g.scale(-1,1); }
-    g.strokeStyle=col; g.fillStyle=col; g.lineCap='round';
-    var bx=W/2-lean*120, by=H, top=170, tx=bx, ty=by, segs=40;
-    for(var i=0;i<segs;i++){ var t=(i+1)/segs, nx=bx+lean*230*t*t, ny=by-(by-top)*t; g.lineWidth=26-16*t; g.beginPath(); g.moveTo(tx,ty); g.lineTo(nx,ny); g.stroke();
-      if(i%2===0){ g.lineWidth=1.5; g.strokeStyle='rgba(40,12,50,.9)'; g.beginPath(); g.moveTo(nx-(13-8*t),ny); g.lineTo(nx+(13-8*t),ny+3); g.stroke(); g.strokeStyle=col; } tx=nx; ty=ny; }
-    var cx=tx, cy=ty;
-    for(var f=0;f<11;f++){
-      var a=-Math.PI+f*(Math.PI*2/11)+r()*.25, len=150+r()*90, droop=.55+r()*.5;
-      var ex=cx+Math.cos(a)*len, ey=cy+Math.sin(a)*len*.45+len*droop*.55, mx=cx+Math.cos(a)*len*.5, my=cy-28+Math.sin(a)*len*.2;
-      g.lineWidth=5; g.beginPath(); g.moveTo(cx,cy); g.quadraticCurveTo(mx,my,ex,ey); g.stroke();
-      for(var k=1;k<16;k++){ var t2=k/16, qx=(1-t2)*(1-t2)*cx+2*(1-t2)*t2*mx+t2*t2*ex, qy=(1-t2)*(1-t2)*cy+2*(1-t2)*t2*my+t2*t2*ey, ll=(34-18*t2)*(.8+r()*.4);
-        g.lineWidth=3.2-1.6*t2; g.beginPath(); g.moveTo(qx,qy); g.lineTo(qx+Math.cos(a+1.25)*ll*.5,qy+ll); g.moveTo(qx,qy); g.lineTo(qx+Math.cos(a-1.25)*ll*.5,qy+ll*.9); g.stroke(); }
-    }
-    g.beginPath(); g.arc(cx,cy+6,16,0,6.3); g.fill();
-    return c;
-  }
-  function sun(){
-    // sol retrô: degradê amarelo→rosa com faixas na metade de baixo
-    var S=512,c=cnv(S,S),g=c.getContext('2d'),R=S*0.42;
-    g.save(); g.beginPath(); g.arc(S/2,S/2,R,0,6.3); g.clip();
-    var gr=g.createLinearGradient(0,S/2-R,0,S/2+R); gr.addColorStop(0,'rgba(255,214,120,.5)'); gr.addColorStop(.5,'rgba(255,110,150,.46)'); gr.addColorStop(1,'rgba(255,50,170,.4)');
-    g.fillStyle=gr; g.fillRect(0,0,S,S);
-    g.globalCompositeOperation='destination-out';
-    for(var i=0;i<9;i++){ var yy=S/2+R*0.06+i*(R*0.105), hh=2+i*1.9; g.fillRect(0,yy,S,hh); }
-    g.restore();
-    g.globalCompositeOperation='destination-over';
-    var halo=g.createRadialGradient(S/2,S/2,R*.9,S/2,S/2,S/2); halo.addColorStop(0,'rgba(255,90,170,.18)'); halo.addColorStop(1,'rgba(255,90,170,0)'); g.fillStyle=halo; g.fillRect(0,0,S,S);
-    return c;
-  }
-  function url(c){ return 'url('+c.toDataURL('image/png')+')'; }
-  function apply(){
-    try{
-      var st=document.documentElement.style;
-      st.setProperty('--vc-city',url(city()));
-      st.setProperty('--vc-palm-l',url(palm(7,.35,false)));
-      st.setProperty('--vc-palm-r',url(palm(21,.3,true)));
-      st.setProperty('--vc-sun',url(sun()));
-    }catch(e){ /* sem canvas: fica só o céu em degradê */ }
-  }
-  apply();
-  // emojis nos títulos mantêm as cores (o degradê do texto não "apaga" o desenho)
-  try{ var re=/(\p{Extended_Pictographic}\uFE0F?)/gu;
-    document.querySelectorAll('.ph h1').forEach(function(h){ if(re.test(h.textContent)){ re.lastIndex=0; h.innerHTML=h.innerHTML.replace(re,'<span class="vc-emo">$1</span>'); } re.lastIndex=0; });
-  }catch(e){}
-})();
+// títulos com emoji mantêm as cores do emoji (o degradê do texto não "apaga" o desenho)
+(function(){ try{ var re=/(\p{Extended_Pictographic}\uFE0F?)/gu;
+  document.querySelectorAll('.ph h1').forEach(function(h){ if(re.test(h.textContent)){ re.lastIndex=0; h.innerHTML=h.innerHTML.replace(re,'<span class="vc-emo">$1</span>'); } re.lastIndex=0; });
+}catch(e){} })();
 </script>
 <!-- ░▒▓ /TEMA VICE CITY ▓▒░ -->
 
