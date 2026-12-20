@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.7.0  ◉ ONLINE";
+  content:"v2.8.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -2100,7 +2100,7 @@ body{
 
 /* Desliga o background HUD animado (vinheta, anéis, scan lines) */
 .hud-bg, .hud-core, .hud-rings, .hud-scan, .hud-stream, .hud-grid, .hud-grid-2,
-.main-deco-tl, .main-deco-tr, .sb-deco, .ph-deco, .tbl-query, .card-deco{
+.main-deco-tl, .main-deco-tr, .sb-deco, .ph-deco, .tbl-query, .card-deco, .hud-source{
   display: none !important;
 }
 
@@ -4244,7 +4244,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   window.renderProgressHistory=function(){
     const root=document.getElementById('sd-progress'); if(!root) return;
     const list=pDesc();
-    let html=`<div class="fx-head"><div><div class="fx-title">📸 Progresso corporal</div><div class="fx-sub">${list.length} registro${list.length===1?'':'s'} · os dados alimentam o Dashboard</div></div><button class="btn btn-p" onclick="pOpenModal('')">＋ Adicionar progresso</button></div>`;
+    let html=`<div class="fx-head"><div><div class="fx-title">📸 Progresso corporal</div><div class="fx-sub">${list.length} registro${list.length===1?'':'s'} · os dados alimentam o Corpo</div></div><button class="btn btn-p" onclick="pOpenModal('')">＋ Adicionar progresso</button></div>`;
     if(!list.length){ html+=`<div class="fx-empty"><span class="fx-empty-ico">📷</span>Nenhum registro ainda.<br>Adicione seu primeiro registro de progresso para começar a acompanhar sua evolução.</div>`; root.innerHTML=html; return; }
     html+='<div class="prg-list">'+list.map((e,idx)=>{
       const isLatest=idx===0;
@@ -5337,19 +5337,19 @@ return new Promise(function(res,rej){
 
   <!-- GOALS -->
   <div class="page" id="page-goals">
-    <div class="ph"><h1>Metas</h1><p>Metas organizadas por categoria — progresso calculado automaticamente do registro do dia</p></div>
+    <div class="ph"><h1>Metas</h1><p>Progresso calculado a partir do registro do dia</p></div>
     <div id="goals-cols" class="goal-cols"></div>
   </div>
 
   <!-- CALENDÁRIO — seção própria (nível de Home/Goals) -->
   <div class="page" id="page-calendar">
-    <div class="ph"><h1>📅 Agenda</h1><p>Prazos de metas e objetivos + seus próprios eventos — clique num dia para adicionar</p></div>
+    <div class="ph"><h1>Agenda</h1><p>Prazos das metas e seus eventos — clique em um dia para adicionar</p></div>
     <div id="calendar-root"></div>
   </div>
 
   <!-- BACKLOG -->
   <div class="page" id="page-backlog">
-    <div class="ph"><h1>Registro do dia</h1><p>Registre o que você fez em cada dia — os totais vão direto para as Metas</p></div>
+    <div class="ph"><h1>Registro do dia</h1><p>O que você fez em cada dia — soma direto nas metas</p></div>
     <div class="bl-toolbar" id="backlog-toolbar"></div>
     <div class="tw">
       <table>
@@ -5363,30 +5363,30 @@ return new Promise(function(res,rej){
 
   <!-- GOALS COMPLETADOS -->
   <div class="page" id="page-completed">
-    <div class="ph"><h1>Metas concluídas 🏆</h1><p>Missões e objetivos concluídos — atingiram 100% ou foram marcados como concluídos</p></div>
+    <div class="ph"><h1>Metas concluídas</h1><p>Missões e objetivos que chegaram a 100%</p></div>
     <div id="completed-cols" class="goal-cols"></div>
   </div>
 
   <!-- NOTE DIÁRIO (visão de um dia por vez) -->
   <div class="page" id="page-notediario">
-    <div class="ph"><h1>Diário 📝</h1><p>Um dia por vez — registre o que importa</p></div>
+    <div class="ph"><h1>Diário</h1><p>Tarefas e anotações do dia</p></div>
     <div class="nd-nav">
-      <button class="btn btn-g" onclick="ndChangeDay(-1)">← Dia Anterior</button>
+      <button class="btn btn-g" onclick="ndChangeDay(-1)">← <span class="pn-t">Dia anterior</span></button>
       <div class="nd-nav-date" id="nd-nav-date">—<span class="nd-nav-dow"></span></div>
-      <button class="btn btn-g" onclick="ndChangeDay(1)">Próximo Dia →</button>
+      <button class="btn btn-g" onclick="ndChangeDay(1)"><span class="pn-t">Próximo dia</span> →</button>
     </div>
     <div id="nd-card" class="nd-card"></div>
   </div>
 
   <!-- XP — sistema de progressão central -->
   <div class="page" id="page-xp">
-    <div class="ph"><h1>⚡ XP</h1><p>Sistema de progressão — motor central de execução e accountability</p></div>
+    <div class="ph"><h1>XP</h1><p>Ganhe XP cumprindo sua rotina</p></div>
     <div id="xp-root"></div>
   </div>
 
   <!-- COUNCIL — revisão executiva periódica (dados reais) -->
   <div class="page" id="page-council">
-    <div class="ph"><h1>⚖️ Revisão</h1><p>Revisão periódica — como estão suas metas, o que ajustar</p></div>
+    <div class="ph"><h1>Revisão</h1><p>Como estão suas metas e o que ajustar</p></div>
     <div id="council-root"></div>
   </div>
 
@@ -5397,7 +5397,7 @@ return new Promise(function(res,rej){
   </div>
 
   <div class="page" id="page-saude">
-    <div class="ph"><h1>Treino e Dieta</h1><p>Check-in diário e registro visual de progresso</p></div>
+    <div class="ph"><h1>Treino e Dieta</h1><p>Check-in diário e progresso visual</p></div>
     <div class="sd-subtabs" id="sd-subtabs">
       <button class="sd-subtab on" data-t="checkin" onclick="sdTab('checkin')">📅 Check-in</button>
       <button class="sd-subtab" data-t="progress" onclick="sdTab('progress')">📸 Progresso</button>
@@ -5405,21 +5405,21 @@ return new Promise(function(res,rej){
       <button class="sd-subtab" data-t="diet" onclick="sdTab('diet')">🥗 Dieta atual</button>
     </div>
     <div id="sd-checkin">
-    <div class="flex ai g8 mb24" style="flex-wrap:wrap">
-      <button class="btn btn-g" onclick="changeSaudeWeek(-1)">← Anterior</button>
+    <div class="flex ai g8 mb24 period-nav" style="flex-wrap:wrap">
+      <button class="btn btn-g" onclick="changeSaudeWeek(-1)">← <span class="pn-t">Anterior</span></button>
       <span id="saude-week-lbl" style="font-size:13px;color:var(--text2);white-space:nowrap;min-width:200px;text-align:center"></span>
-      <button class="btn btn-g" onclick="changeSaudeWeek(1)">Próxima →</button>
+      <button class="btn btn-g" onclick="changeSaudeWeek(1)"><span class="pn-t">Próxima</span> →</button>
     </div>
     <!-- Heatmap anual de consistência -->
     <div class="hud-panel" id="saude-heatmap-panel">
       <div class="hud-cnr bl"></div><div class="hud-cnr br"></div>
       <div class="hud-panel-hd">
-        <span class="hud-panel-title">ANNUAL_CONSISTENCY</span>
+        <span class="hud-panel-title">CONSISTÊNCIA ANUAL</span>
         <div class="hud-panel-actions" id="hm-filters">
           <button class="hud-mini-btn active" data-hm="all">TUDO</button>
           <button class="hud-mini-btn" data-hm="treino">TREINO</button>
           <button class="hud-mini-btn" data-hm="dieta">DIETA</button>
-          <button class="hud-mini-btn" data-hm="note">NOTE</button>
+          <button class="hud-mini-btn" data-hm="note">DIÁRIO</button>
         </div>
       </div>
       <div class="hm-stats" id="saude-hm-stats"></div>
@@ -5447,9 +5447,9 @@ return new Promise(function(res,rej){
 
   <!-- 100 TASKS -->
   <div class="page" id="page-tasks100">
-    <div class="ph"><h1>Desafios 💯</h1><p>Desafios pessoais — cada ficha é uma missão</p></div>
+    <div class="ph"><h1>Desafios</h1><p>Seus desafios pessoais, um por ficha</p></div>
     <div class="flex ai g8 mb16" style="flex-wrap:wrap">
-      <button class="btn btn-p" onclick="openT100Modal()">+ Nova Ficha</button>
+      <button class="btn btn-p" onclick="openT100Modal()">+ Novo desafio</button>
       <span style="margin-left:auto;font-size:13px;color:var(--text2)">
         Completas: <strong id="t100-done" style="color:var(--green)">0</strong> / <strong id="t100-total" style="color:var(--text)">0</strong>
       </span>
@@ -5459,7 +5459,7 @@ return new Promise(function(res,rej){
 
   <!-- PORTFOLIO -->
   <div class="page" id="page-portfolio">
-    <div class="ph"><h1>Carteira</h1><p>Patrimônio consolidado em Real (R$) — ativos em dólar convertidos pela sua premissa</p></div>
+    <div class="ph"><h1>Carteira</h1><p>Investimentos consolidados em reais</p></div>
     <div class="phud-bar">
       <div class="phud-fx">
         <label>Premissa de câmbio · USD → BRL</label>
@@ -5473,7 +5473,7 @@ return new Promise(function(res,rej){
       </div>
       <div class="flex ai g8">
         <span id="port-fx-lbl"></span>
-        <button class="btn btn-g" onclick="refreshAllQuotes()">🔄 REFRESH</button>
+        <button class="btn btn-g" onclick="refreshAllQuotes()">🔄 Atualizar</button>
       </div>
     </div>
     <div id="port-summary" class="port-summary"></div>
@@ -5500,9 +5500,9 @@ return new Promise(function(res,rej){
 
   <!-- BACKLOG INVEST -->
   <div class="page" id="page-investbl">
-    <div class="ph"><h1>Lançamentos</h1><p>Registre e edite seus investimentos — a Carteira atualiza automaticamente</p></div>
+    <div class="ph"><h1>Lançamentos</h1><p>Seus investimentos — a Carteira atualiza sozinha</p></div>
     <div class="flex ai g8 mb16">
-      <button class="btn btn-p" onclick="openPortModal()">+ Novo Investimento</button>
+      <button class="btn btn-p" onclick="openPortModal()">+ Novo investimento</button>
     </div>
     <div class="tw">
       <table>
@@ -5517,15 +5517,15 @@ return new Promise(function(res,rej){
 
   <!-- CONTROLING (mês único — ampliado com backlog integrado) -->
   <div class="page" id="page-controling">
-    <div class="ph"><h1>Gastos do mês</h1><p>Controle mensal de gastos — um mês por vez</p></div>
-    <div class="flex ai g8 mb24" style="flex-wrap:wrap">
-      <button class="btn btn-g" onclick="changeCtrlMonth(-1)">← Mês Anterior</button>
+    <div class="ph"><h1>Gastos do mês</h1><p>Controle mensal de gastos</p></div>
+    <div class="flex ai g8 mb24 period-nav" style="flex-wrap:wrap">
+      <button class="btn btn-g" onclick="changeCtrlMonth(-1)">← <span class="pn-t">Mês anterior</span></button>
       <span id="ctrl-month-lbl" style="font-size:16px;color:var(--accent-l);white-space:nowrap;min-width:220px;text-align:center;font-weight:700;font-family:var(--font-hud);letter-spacing:.1em"></span>
-      <button class="btn btn-g" onclick="changeCtrlMonth(1)">Próximo Mês →</button>
+      <button class="btn btn-g" onclick="changeCtrlMonth(1)"><span class="pn-t">Próximo mês</span> →</button>
     </div>
     <div class="cal-tabs">
-      <div class="cal-tab active" id="ctrl-view-tab-grid" onclick="setCtrlView('grid')">📊 GRID_VIEW</div>
-      <div class="cal-tab" id="ctrl-view-tab-cal" onclick="setCtrlView('calendar')">📅 CALENDAR_VIEW</div>
+      <div class="cal-tab active" id="ctrl-view-tab-grid" onclick="setCtrlView('grid')">📊 Resumo</div>
+      <div class="cal-tab" id="ctrl-view-tab-cal" onclick="setCtrlView('calendar')">📅 Calendário</div>
     </div>
     <div id="ctrl-single"></div>
     <div id="ctrl-calendar" style="display:none"></div>
@@ -5533,21 +5533,21 @@ return new Promise(function(res,rej){
 
   <!-- VIAGENS (Planning) -->
   <div class="page" id="page-viagens">
-    <div class="ph"><h1>Viagens ✈️</h1><p>Planeje suas viagens — orçamento, gastos e detalhes de cada destino</p></div>
+    <div class="ph"><h1>Viagens</h1><p>Orçamento, gastos e detalhes de cada destino</p></div>
     <div id="viagens-root"></div>
   </div>
 
   <!-- ASSETS (Planning) — bens: carros, imóveis, etc. -->
   <div class="page" id="page-assets">
-    <div class="ph"><h1>Patrimônio 🏛️</h1><p>Seus bens e metas de patrimônio — carro, apartamento e mais, com valor-alvo e quanto você já guardou</p></div>
+    <div class="ph"><h1>Patrimônio</h1><p>Bens que você quer conquistar e quanto já guardou</p></div>
     <div id="assets-root"></div>
   </div>
 
   <!-- PROCESSOS (Planning) -->
   <div class="page" id="page-processos">
-    <div class="ph"><h1>Entrevistas 📋</h1><p>Acompanhe seus processos seletivos — marque cada etapa e a data em que ocorreu</p></div>
+    <div class="ph"><h1>Entrevistas</h1><p>Processos seletivos, etapa por etapa</p></div>
     <div class="proc-toolbar">
-      <button class="btn btn-p" onclick="addProcesso()">+ Nova Empresa</button>
+      <button class="btn btn-p" onclick="addProcesso()">+ Nova empresa</button>
       <div class="proc-legend">
         <span class="proc-lg"><span class="proc-chip proc-v">V</span> Aprovado</span>
         <span class="proc-lg"><span class="proc-chip proc-x">X</span> Reprovado</span>
@@ -5559,7 +5559,7 @@ return new Promise(function(res,rej){
     <div class="tw">
       <table class="proc-table">
         <thead><tr>
-          <th>Empresa</th><th>Currículo</th><th>Entrevista I</th><th>Entrevista II</th><th>Entrevista III</th><th>Entrevista IV</th><th>Notes</th><th></th>
+          <th>Empresa</th><th>Currículo</th><th>Entrevista I</th><th>Entrevista II</th><th>Entrevista III</th><th>Entrevista IV</th><th>Notas</th><th></th>
         </tr></thead>
         <tbody id="proc-body"></tbody>
       </table>
@@ -6500,54 +6500,54 @@ function renderDash() {
   const pendList = [];
   if (!hasTreino) pendList.push('treino');
   if (!hasDieta)  pendList.push('dieta');
-  if (!hasNote)   pendList.push('note');
+  if (!hasNote)   pendList.push('diário');
   const pendCount = pendList.length;
-  const pendTarget = pendList.includes('treino') || pendList.includes('dieta') ? 'saude' : (pendList.includes('note') ? 'notediario' : 'dashboard');
+  const pendTarget = pendList.includes('treino') || pendList.includes('dieta') ? 'saude' : (pendList.includes('diário') ? 'notediario' : 'dashboard');
 
   document.getElementById('db-cards').innerHTML = `
     <div class="card card-clickable" onclick="goto('goals')" style="cursor:pointer" title="Ir para Metas">
       <div class="card-ico">🎯</div>
-      <div class="card-lbl">Progresso Médio (Goals Ativos)</div>
+      <div class="card-lbl">Progresso das metas</div>
       <div class="card-val" style="color:var(--accent-l)">${avgProg}%</div>
       <div class="pw"><div class="pb" style="width:${avgProg}%"></div></div>
-      <div class="card-sub" style="margin-top:6px">${active.length} meta(s) ativa(s)</div>
+      <div class="card-sub" style="margin-top:6px">${active.length} ${active.length===1?'meta ativa':'metas ativas'}</div>
     </div>
     <div class="card card-clickable" onclick="goto('saude')" style="cursor:pointer" title="Ir para Saúde">
       <div class="card-ico">🥗</div>
-      <div class="card-lbl">Dieta — Dias Sem Quebrar</div>
+      <div class="card-lbl">Sequência de dieta</div>
       <div class="dash-streak" style="color:${dietStreakCol}">${dietStreak>0 ? '🔥 '+dietStreak : '—'}</div>
-      <div class="card-sub">${dietStreak>0 ? dietStreak+' dia(s) ≥ '+DIET_THRESHOLD+'% · hoje: '+(dietFilled?dietPct+'%':'sem registro') : 'Comece hoje — meta ≥ '+DIET_THRESHOLD+'%'}</div>
+      <div class="card-sub">${dietStreak>0 ? dietStreak+(dietStreak===1?' dia':' dias')+' ≥ '+DIET_THRESHOLD+'% · hoje: '+(dietFilled?dietPct+'%':'sem registro') : 'Comece hoje (meta ≥ '+DIET_THRESHOLD+'%)'}</div>
     </div>
     <div class="card card-clickable" onclick="goto('saude')" style="cursor:pointer" title="Ir para Saúde">
       <div class="card-ico">💪</div>
-      <div class="card-lbl">Treino — Dias Seguidos</div>
+      <div class="card-lbl">Sequência de treino</div>
       <div class="dash-streak" style="color:${treinoStreakCol}">${treinoStreak>0 ? '🔥 '+treinoStreak : '—'}</div>
-      <div class="card-sub">${treinoStreak>0 ? treinoStreak+' dia(s) seguidos · semana: '+weekW+'/7' : 'Treine hoje pra iniciar a sequência'}</div>
+      <div class="card-sub">${treinoStreak>0 ? treinoStreak+(treinoStreak===1?' dia':' dias')+' seguidos · semana: '+weekW+'/7' : 'Treine hoje para começar'}</div>
     </div>
-    <div class="card card-clickable" onclick="goto('notediario')" style="cursor:pointer" title="Ir para Note Diário">
+    <div class="card card-clickable" onclick="goto('notediario')" style="cursor:pointer" title="Ir para o Diário">
       <div class="card-ico">📓</div>
-      <div class="card-lbl">Notas Diárias</div>
+      <div class="card-lbl">Diário</div>
       <div class="card-val" style="color:var(--accent-l)">${notesCount}</div>
       <div class="card-sub">dias registrados</div>
     </div>
-    <div class="card card-clickable" onclick="goto('tasks100')" style="cursor:pointer" title="Ir para 100 Tasks">
+    <div class="card card-clickable" onclick="goto('tasks100')" style="cursor:pointer" title="Ir para Desafios">
       <div class="card-ico">💯</div>
-      <div class="card-lbl">100 Tasks</div>
+      <div class="card-lbl">Desafios</div>
       <div class="card-val" style="color:${t100Done>=50?'var(--green)':'var(--text)'}">${t100Done}/100</div>
-      <div class="card-sub">${t100.length} criadas · ${t100Done} completas</div>
+      <div class="card-sub">${t100.length} criados · ${t100Done} concluídos</div>
     </div>
     <div class="card card-pend card-clickable ${pendCount===0?'card-pend-done':''}" onclick="goto('${pendTarget}')" style="cursor:pointer">
       <div class="card-ico">${pendCount===0?'✅':'⚡'}</div>
-      <div class="card-lbl">Pendências Diárias</div>
+      <div class="card-lbl">Pendências de hoje</div>
       <div class="card-val" style="color:${pendCount===0?'var(--green)':pendCount>=2?'var(--red)':'var(--accent-l)'}">${pendCount===0?'0/3':pendCount+'/3'}</div>
-      <div class="card-sub">${pendCount===0?'Tudo em dia — manda ver':'Falta: '+pendList.join(', ')}</div>
+      <div class="card-sub">${pendCount===0?'Tudo em dia':'Falta: '+pendList.join(', ')}</div>
     </div>
   `;
 
   // Goals Prioritários — APENAS Tier 1 ativos (não completados)
   const tier1 = goals.filter(g => g.priority === 'Tier 1º' && !isGoalDone(g));
-  let det = `<div class="sec-title" style="margin-bottom:12px">🔥 Goals Prioritários (Tier 1)</div>`;
-  if (!tier1.length) {
+  let det = '';
+  if (true) { /* seção removida: as metas Tier 1 já aparecem primeiro no carrossel de Metas */ } else if (!tier1.length) {
     det += `<div style="padding:30px;text-align:center;color:var(--text3);background:var(--card);border:1px dashed var(--border);border-radius:10px">
       Nenhum goal prioritário ativo — defina <strong style="color:var(--accent-l)">Tier 1º</strong> em Goals.
     </div>`;
@@ -6637,7 +6637,7 @@ function reopenGoal(id) {
   g.status = 'In Progress';
   LS.goals.set(goals);
   renderCompleted();
-  toast('🔄 Meta reaberta — confira em Goals');
+  toast('🔄 Meta reaberta — confira em Metas');
 }
 
 function delGoal(id) {
@@ -6692,7 +6692,6 @@ function renderGoals() {
       <div class="obj-box ${cat.slug}">
         <div class="obj-box-hd">
           <span class="obj-box-title">◆ Objetivos</span>
-          <span class="obj-box-sub">o "porquê" — direção qualitativa</span>
         </div>
         ${catObjs.map((o,i) => `
           <div class="obj-row ${o.image?'has-img':''}">
@@ -6703,18 +6702,16 @@ function renderGoals() {
                 : `<span class="obj-num">${i+1}</span>`}
             </div>
             <div class="obj-main">
-              <input class="obj-inp" value="${esc(o.txt)}" placeholder="Objetivo ${i+1}…"
-                onchange="upObjective('${catKeyEsc}',${i},'txt',this.value)">
+              <div class="obj-top"><input class="obj-inp" value="${esc(o.txt)}" placeholder="Objetivo ${i+1}…"
+                onchange="upObjective('${catKeyEsc}',${i},'txt',this.value)"><button class="obj-pin ${isObjPinned(cat.key,i)?'is-pinned':''}" title="Fixar no Hoje"
+              onclick="toggleObjPin('${catKeyEsc}',${i})">★</button></div>
               <div class="obj-sub">
-                <span class="obj-sub-lbl">Prog</span>
                 <input type="number" class="obj-prog" min="0" max="100" value="${o.progress||0}" title="Progresso %"
                   onchange="upObjective('${catKeyEsc}',${i},'progress',this.value)"><span class="obj-prog-u">%</span>
                 <input type="date" class="obj-date" value="${esc(o.deadline||'')}" title="Prazo"
                   onchange="upObjective('${catKeyEsc}',${i},'deadline',this.value)">
               </div>
             </div>
-            <button class="obj-pin ${isObjPinned(cat.key,i)?'is-pinned':''}" title="Fixar no Dashboard"
-              onclick="toggleObjPin('${catKeyEsc}',${i})">★</button>
           </div>
         `).join('')}
       </div>`;
@@ -6726,8 +6723,7 @@ function renderGoals() {
         </div>
         ${objBox}
         <div class="goal-col-sep">
-          <span class="goal-col-sep-lbl">━━ Missões ━━</span>
-          <span class="goal-col-sep-sub">o que medir e bater</span>
+          <span class="goal-col-sep-lbl">Missões</span>
         </div>
         <div class="goal-missions ${cat.slug}">
           ${colGoals.map(g => gcard(g, cat.slug)).join('')}
@@ -6933,7 +6929,7 @@ function toggleObjPin(cat, idx) {
   if (i >= 0) pins.objectives.splice(i,1);
   else {
     if (pins.objectives.length >= 3) {
-      if (typeof toast === 'function') toast('⚠ Máximo de 3 objetivos fixados no Dashboard');
+      if (typeof toast === 'function') toast('⚠ Máximo de 3 objetivos fixados no Hoje');
       return;
     }
     pins.objectives.push({cat, idx});
@@ -6948,7 +6944,7 @@ function toggleGoalPin(id) {
   if (i >= 0) pins.goals.splice(i,1);
   else {
     if (pins.goals.length >= 3) {
-      if (typeof toast === 'function') toast('⚠ Máximo de 3 goals fixados no Dashboard');
+      if (typeof toast === 'function') toast('⚠ Máximo de 3 metas fixadas no Hoje');
       return;
     }
     pins.goals.push(id);
@@ -6977,7 +6973,7 @@ function gcard(g, slug, isCompleted) {
       <button class="btn btn-d gcard-del" onclick="${isCompleted?'delGoal':'delGoal'}('${g.id}')">✕</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
         <span class="tier-badge ${tierClass}">${g.priority || 'Tier 2º'}</span>
-        <button class="gcard-pin ${pinned?'is-pinned':''}" title="Fixar este goal no Dashboard"
+        <button class="gcard-pin ${pinned?'is-pinned':''}" title="Fixar esta meta no Hoje"
           onclick="toggleGoalPin('${g.id}')">★ ${pinned?'fixado':'fixar'}</button>
       </div>
       <input id="gn-${g.id}" class="gcard-name" value="${esc(g.name)}" placeholder="Nome da meta"
@@ -7130,9 +7126,9 @@ function renderBacklog(){
   const hasFilter = (blView.q||'').trim() || blView.cat!=='all' || blView.goal!=='all';
   const tb = document.getElementById('backlog-toolbar');
   if (tb) tb.innerHTML = `
-    <button class="btn btn-p" onclick="openBacklogModal()">+ Nova Entrada</button>
+    <button class="btn btn-p" onclick="openBacklogModal()">+ Nova entrada</button>
     <div class="bl-search"><span class="bl-search-ico">🔍</span><input id="bl-q" placeholder="Buscar meta, categoria, nota…" value="${esc(blView.q)}" oninput="blSearch(this.value)"></div>
-    <select class="bl-fsel" onchange="setBlFilter('cat',this.value)"><option value="all">Todas categorias</option>${catOpts}</select>
+    <select class="bl-fsel" onchange="setBlFilter('cat',this.value)"><option value="all">Todas as categorias</option>${catOpts}</select>
     <select class="bl-fsel" onchange="setBlFilter('goal',this.value)"><option value="all">Todas as metas</option>${goalOpts}</select>
     ${hasFilter?`<button class="bl-clear" onclick="blClearFilters()">✕ limpar</button>`:''}
     <span class="bl-count" id="bl-count"></span>`;
@@ -7146,7 +7142,7 @@ function renderBacklogBody(){
   if (cnt) cnt.textContent = filtered.length === all.length ? `${all.length} ${all.length===1?'entrada':'entradas'}` : `${filtered.length} de ${all.length}`;
 
   if (!filtered.length){
-    body.innerHTML = `<tr><td colspan="6" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nenhuma entrada. Clique em "+ Nova Entrada" para registrar.'}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nenhuma entrada. Clique em "+ Nova entrada" para registrar.'}</td></tr>`;
     return;
   }
   const row = e => {
@@ -7175,7 +7171,7 @@ function renderBacklogBody(){
 function openBacklogModal(entry) {
   const goals = LS.goals.get();
   if (goals.length === 0) {
-    toast('⚠️ Crie uma meta em Goals antes de registrar no Backlog');
+    toast('⚠️ Crie uma meta em Metas antes de registrar');
     return;
   }
   const e = entry || { id:'', date: new Date().toISOString().split('T')[0], goalId: goals[0].id, amount:'', notes:'' };
@@ -7183,7 +7179,7 @@ function openBacklogModal(entry) {
   document.getElementById('mc').innerHTML = `
     <div class="overlay" onclick="if(event.target===this)closeMC()">
       <div class="modal">
-        <h3>${e.id ? 'Editar Entrada' : '+ Nova Entrada'}</h3>
+        <h3>${e.id ? 'Editar entrada' : '+ Nova entrada'}</h3>
         <div class="fg"><label>Data</label><input id="bl-date" type="date" value="${e.date}"></div>
         <div class="fg"><label>Meta</label>
           <select id="bl-goal">
@@ -7340,7 +7336,7 @@ function renderSaude() {
 
   document.getElementById('saude-grid').innerHTML = `
     <div class="saude-section kcal-acum-card">
-      <div class="saude-section-title">⚖️ kcal acumulado <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— excedente de dieta menos o cardio</span></div>
+      <div class="saude-section-title">⚖️ kcal acumulado <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— excedente da dieta menos cardio</span></div>
       <div class="kcal-acum-body">
         <div class="kcal-acum-main ${mainCls}">
           <div class="kcal-acum-net">${netTxt}</div>
@@ -7358,11 +7354,11 @@ function renderSaude() {
       <div class="saude-grid">${days.map(dietCell).join('')}</div>
     </div>
     <div class="saude-section">
-      <div class="saude-section-title">💪 Treino <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— A/B/C/D/E treinou · 🌙 descanso planejado · X faltou</span></div>
+      <div class="saude-section-title">💪 Treino <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— letra = treino feito · 🌙 descanso · X faltou</span></div>
       <div class="saude-grid">${days.map(treinoCell).join('')}</div>
     </div>
     <div class="saude-section">
-      <div class="saude-section-title">🏃 Cardio <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— atividade + kcal gastas (abate do kcal acumulado)</span></div>
+      <div class="saude-section-title">🏃 Cardio <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— kcal gastas abatem o acumulado</span></div>
       <div class="saude-grid">${days.map(cardioCell).join('')}</div>
     </div>`;
   renderProgPanel();
@@ -7981,7 +7977,7 @@ function renderPortfolio() {
     const mkt = marketFx ? `mercado ~ R$ ${FMT.num(marketFx, 2)} ${dot}` : 'mercado indisponível';
     fxLbl.innerHTML = premise
       ? `convertendo USD a <strong style="color:var(--accent-l)">R$ ${FMT.num(premise, 2)}</strong> · ${mkt}`
-      : `<span style="color:var(--text3)">usando ${mkt} — defina sua premissa</span>`;
+      : `<span style="color:var(--text3)">${marketFx ? 'usando '+mkt : 'cotação indisponível — defina o câmbio ao lado'}</span>`;
   }
 
   // Dispara fetches assíncronos das cotações dos demais ativos
@@ -8369,7 +8365,7 @@ function openPortModal(it) {
   document.getElementById('mc').innerHTML = `
     <div class="overlay" onclick="if(event.target===this)closeMC()">
       <div class="modal">
-        <h3>${i.id ? 'Editar Investimento' : '+ Novo Investimento'}</h3>
+        <h3>${i.id ? 'Editar investimento' : '+ Novo investimento'}</h3>
         <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
           <div class="fg"><label>Ticker</label>
             <input id="po-ticker" value="${esc(ticker)}" placeholder="Ex: BTC, PETR4, AAPL, VOO" autofocus
@@ -8687,18 +8683,14 @@ function renderControling() {
   const list = ctrlTab === 'budget' ? m.budget : m.expenses;
   const kind = ctrlTab === 'budget' ? 'budget' : 'expenses';
   const emptyCopy = ctrlTab === 'budget'
-    ? 'Nenhum item no Budget. Clique em <strong style="color:var(--accent-l)">+ Adicionar item ao Budget</strong> para planejar.'
-    : `Nenhum gasto registrado em ${monthName}. Clique em <strong style="color:var(--accent-l)">+ Adicionar Gasto</strong> para começar.`;
+    ? 'Nenhum item no orçamento. Clique em <strong style="color:var(--accent-l)">+ Adicionar ao orçamento</strong> para planejar.'
+    : `Nenhum gasto registrado em ${monthName}. Clique em <strong style="color:var(--accent-l)">+ Adicionar gasto</strong> para começar.`;
 
   document.getElementById('ctrl-single').innerHTML = `
     <div class="ctrl-single-box">
       <div class="ctrl-big-hd">
-        <div>
-          <div class="card-lbl">Mês Atual</div>
-          <div style="font-family:var(--font-hud);font-size:28px;font-weight:700;letter-spacing:.04em;color:var(--accent-l)">${monthName} ${ctrlYear}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="card-lbl">Limite do Mês</div>
+        <div class="ctrl-limit-row">
+          <div class="card-lbl" style="margin:0">Limite do mês</div>
           <input class="ctrl-budget-in" type="text" inputmode="decimal" value="${limit?FMT.num(limit):''}" placeholder="R$ 0.00"
                  oninput="setCtrlLimit('${monthKey}',this.value)" onblur="fmtOnBlur(this);renderControling()" style="max-width:180px;font-family:var(--font-mono);text-align:right">
         </div>
@@ -8707,12 +8699,12 @@ function renderControling() {
       <!-- Resumo financeiro (posição atual) -->
       <div class="ctrl-summary">
         <div class="ctrl-sum-hero ${availToSpend<0?'neg':''}">
-          <div class="ctrl-sum-hero-lbl">Disponível para Gastar <span class="ctrl-sum-hero-tag">hoje · exclui previsto</span></div>
+          <div class="ctrl-sum-hero-lbl">Disponível para gastar <span class="ctrl-sum-hero-tag">hoje · exclui previsto</span></div>
           <div class="ctrl-sum-hero-val">${FMT.money(availToSpend)}</div>
           <div class="ctrl-sum-hero-sub">Limite real ${FMT.money(actualLimit)} − Gasto ${FMT.money(spent)}${forecastLimit>0?` &nbsp;·&nbsp; com previsto chega a <b>${FMT.money(futureCapacity)}</b>`:''}</div>
         </div>
         <div class="ctrl-sum-grid">
-          <div class="ctrl-sum-it delta ${flowDelta>=0?'pos':'neg'}"><div class="ctrl-sum-k">⚖ Delta (a receber − a pagar)</div><div class="ctrl-sum-v">${flowDelta>=0?'+':'−'}${FMT.money(Math.abs(flowDelta))}</div><div class="ctrl-sum-note">a receber ${FMT.money(toReceive)} · a pagar ${FMT.money(toPay)}</div></div>
+          <div class="ctrl-sum-it delta ${flowDelta>=0?'pos':'neg'}"><div class="ctrl-sum-k">⚖ Saldo previsto</div><div class="ctrl-sum-v">${flowDelta>=0?'+':'−'}${FMT.money(Math.abs(flowDelta))}</div><div class="ctrl-sum-note">a receber ${FMT.money(toReceive)} · a pagar ${FMT.money(toPay)}</div></div>
           <div class="ctrl-sum-it forecast"><div class="ctrl-sum-k">▨ Previsto (a receber)</div><div class="ctrl-sum-v">${FMT.money(forecastLimit)}</div><div class="ctrl-sum-note">ainda não disponível</div></div>
           <div class="ctrl-sum-it"><div class="ctrl-sum-k">● Saídas totais</div><div class="ctrl-sum-v">${FMT.money(spent)}</div><div class="ctrl-sum-note">${investSpent>0?`consumo ${FMT.money(consumSpent)} · aporte ${FMT.money(investSpent)}`:`${m.expenses.length} lançamento(s)`}</div></div>
           ${investSpent>0?`<div class="ctrl-sum-it invest"><div class="ctrl-sum-k">⬦ Investido (aporte)</div><div class="ctrl-sum-v">${FMT.money(investSpent)}</div><div class="ctrl-sum-note">reduz o caixa · não é consumo</div></div>`:''}
@@ -8737,7 +8729,7 @@ function renderControling() {
           <div class="pw ctrl-pw ctrl-spent-track"><div class="pb ctrl-pb ${overLimit?'pb-over':'pb-spent '+spentLvl}" style="width:${pctConsumSeg}%"></div>${investSpent>0?`<div class="pb ctrl-pb pb-invest" style="width:${pctInvestSeg}%"></div>`:''}</div>
         </div>
         <div class="ctrl-bar">
-          <div class="ctrl-bar-hd"><span class="ctrl-bar-lbl">📋 BUDGET</span><span class="ctrl-bar-val" style="font-family:var(--font-mono)">${FMT.money(budget)}</span></div>
+          <div class="ctrl-bar-hd"><span class="ctrl-bar-lbl">📋 ORÇAMENTO</span><span class="ctrl-bar-val" style="font-family:var(--font-mono)">${FMT.money(budget)}</span></div>
           <div class="pw ctrl-pw"><div class="pb ctrl-pb pb-budget" style="width:${pctBudget}%"></div></div>
         </div>
       </div>
@@ -8751,18 +8743,18 @@ function renderControling() {
         ${m.inflows.length ? `<div class="tw"><table>
           <thead><tr><th>Descrição</th><th>Data prevista</th><th style="text-align:right">Valor</th><th style="text-align:center">Status</th><th></th></tr></thead>
           <tbody>${m.inflows.map(i => (typeof inflowRow==='function'?inflowRow(monthKey,i):'')).join('')}</tbody>
-        </table></div>` : `<div class="ctrl-inflows-empty">Nenhuma entrada prevista. Registre o que espera receber (salário, freela, reembolso…) — aparece <b>hachurado</b> no limite e só vira <b>saldo disponível</b> quando você marcar como recebido.</div>`}
+        </table></div>` : `<div class="ctrl-inflows-empty">Nenhuma entrada prevista. Registre salário, freela ou reembolso — vira <b>saldo disponível</b> quando você marcar como recebido.</div>`}
       </div>
 
       <!-- Abas Gastos | Budget -->
       <div class="tabs" style="margin-top:8px">
         <div class="tab ${ctrlTab==='expenses'?'active':''}" onclick="setCtrlTab('expenses')">💸 Gastos <span style="color:var(--text3);font-size:11px">(${m.expenses.length})</span></div>
-        <div class="tab ${ctrlTab==='budget'?'active':''}" onclick="setCtrlTab('budget')">📋 Budget <span style="color:var(--text3);font-size:11px">(${m.budget.length})</span></div>
+        <div class="tab ${ctrlTab==='budget'?'active':''}" onclick="setCtrlTab('budget')">📋 Orçamento <span style="color:var(--text3);font-size:11px">(${m.budget.length})</span></div>
       </div>
 
       <div class="flex ai" style="justify-content:space-between;margin:8px 0 10px">
-        <div style="color:var(--text3);font-size:12px">${ctrlTab==='budget'?'Itens planejados pra esse mês':'Gastos reais registrados'}</div>
-        <button class="btn btn-p" onclick="addCtrlItem('${monthKey}','${kind}')">+ ${ctrlTab==='budget'?'Adicionar item ao Budget':'Adicionar Gasto'}</button>
+        <div style="color:var(--text3);font-size:12px">${ctrlTab==='budget'?'Itens planejados para este mês':'Gastos registrados'}</div>
+        <button class="btn btn-p" onclick="addCtrlItem('${monthKey}','${kind}')">+ ${ctrlTab==='budget'?'Adicionar ao orçamento':'Adicionar gasto'}</button>
       </div>
 
       ${list.length ? `
@@ -8776,9 +8768,9 @@ function renderControling() {
 
       <!-- Comparativo por categoria -->
       ${catRows ? `
-        <div class="sec-title" style="margin:22px 0 10px">📊 Budget vs Gasto por Categoria</div>
+        <div class="sec-title" style="margin:22px 0 10px">📊 Orçamento x gasto por categoria</div>
         <div class="tw"><table>
-          <thead><tr><th>Categoria</th><th style="text-align:right">Budget</th><th style="text-align:right">Gasto</th><th style="text-align:right">Diferença</th></tr></thead>
+          <thead><tr><th>Categoria</th><th style="text-align:right">Orçamento</th><th style="text-align:right">Gasto</th><th style="text-align:right">Diferença</th></tr></thead>
           <tbody>${catRows}</tbody>
         </table></div>
       ` : ''}
@@ -8885,13 +8877,13 @@ function renderNoteDiario() {
 
   document.getElementById('nd-card').innerHTML = `
     <div class="nd-sec">
-      <div class="nd-sec-hd">🎯 O que precisa ser feito hoje
+      <div class="nd-sec-hd">🎯 Tarefas de hoje
         <span class="nd-save-status" id="nd-status-today"></span>
       </div>
       <textarea data-nd-field="today" data-nd-key="${key}" placeholder="Liste as prioridades de hoje...">${esc(entry.today)}</textarea>
     </div>
     <div class="nd-sec">
-      <div class="nd-sec-hd">📅 O que precisa ser feito essa semana
+      <div class="nd-sec-hd">📅 Foco da semana
         <span class="nd-save-status" id="nd-status-week"></span>
       </div>
       <textarea data-nd-field="week" data-nd-key="${key}" placeholder="Metas e compromissos da semana...">${esc(entry.week)}</textarea>
@@ -8900,7 +8892,7 @@ function renderNoteDiario() {
       <div class="nd-sec-hd">💭 Anotações gerais
         <span class="nd-save-status" id="nd-status-general"></span>
       </div>
-      <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre pra qualquer anotação...">${esc(entry.general)}</textarea>
+      <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre para qualquer anotação…">${esc(entry.general)}</textarea>
     </div>
   `;
 
@@ -8966,7 +8958,7 @@ function renderTasks100() {
   if (!items.length) {
     document.getElementById('t100-grid').innerHTML =
       `<div style="padding:40px;text-align:center;color:var(--text3);background:var(--card);border:1px dashed var(--border);border-radius:10px;grid-column:1/-1">
-        Sem fichas ainda. Clique em <strong style="color:var(--accent-l)">+ Nova Ficha</strong> para criar seu primeiro desafio.
+        Nenhum desafio ainda. Clique em <strong style="color:var(--accent-l)">+ Novo desafio</strong> para criar o primeiro.
       </div>`;
     return;
   }
@@ -9080,7 +9072,7 @@ function renderInvestBL() {
   const items = LS.portfolio.get();
   if (!items.length) {
     document.getElementById('investbl-body').innerHTML =
-      `<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--text3)">Nenhum investimento ainda. Clique em <strong style="color:var(--accent-l)">+ Novo Investimento</strong>.</td></tr>`;
+      `<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--text3)">Nenhum investimento ainda. Clique em <strong style="color:var(--accent-l)">+ Novo investimento</strong>.</td></tr>`;
     return;
   }
   document.getElementById('investbl-body').innerHTML = items.map(i => {
@@ -9211,7 +9203,7 @@ function renderProgPanel() {
       <button class="btn btn-g" style="width:100%;margin-top:8px;font-size:11px" onclick="toggleProgEdit('${wkKey}')">✏ Editar semana arquivada</button>
     ` : `
       <button class="btn ${entry.photo?'btn-g':'btn-p'}" style="width:100%;margin-top:8px" onclick="addProgPhoto('${wkKey}')">
-        ${entry.photo ? '🔄 Trocar Foto' : '+ Adicionar Foto'}
+        ${entry.photo ? '🔄 Trocar foto' : '+ Adicionar foto'}
       </button>
       ${entry.photo ? `<button class="btn btn-d" style="width:100%;margin-top:4px;font-size:11px" onclick="delProgPhoto('${wkKey}')">🗑 Apagar foto</button>` : ''}
     `}
@@ -9542,7 +9534,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.7.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.8.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -9968,6 +9960,7 @@ function openProgPhotoModal(wkKey) {
     });
 
     host.innerHTML = `<svg class="heatmap-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${monthMarks}${dlbls}${cells}</svg>`;
+    try{ const sw=host.closest(".heatmap-wrap"); if(sw) requestAnimationFrame(()=>{ sw.scrollLeft=sw.scrollWidth; }); }catch(e){}
 
     // ---- Estatísticas de consistência (resumo fácil de ler) ----
     const statHost = document.getElementById('saude-hm-stats');
@@ -10005,7 +9998,7 @@ function openProgPhotoModal(wkKey) {
         <div class="hm-stat"><div class="hm-stat-val">${best}</div><div class="hm-stat-lbl">Melhor sequência</div></div>
         <div class="hm-stat"><div class="hm-stat-val">${active}</div><div class="hm-stat-lbl">Dias ativos no ano</div></div>
         <div class="hm-stat"><div class="hm-stat-val">${monthActive}</div><div class="hm-stat-lbl">Dias neste mês</div></div>
-        <div class="hm-stat"><div class="hm-stat-val">${pct}%</div><div class="hm-stat-lbl">Consistência (${fname})</div></div>`;
+        <div class="hm-stat"><div class="hm-stat-val">${pct}%</div><div class="hm-stat-lbl">Consistência no ano</div></div>`;
     }
   }
 
@@ -10152,7 +10145,7 @@ function openProgPhotoModal(wkKey) {
       <div class="hud-panel">
         <div class="hud-cnr bl"></div><div class="hud-cnr br"></div>
         <div class="hud-panel-hd">
-          <span class="hud-panel-title">CALENDAR_VIEW :: ${monthKey}</span>
+          <span class="hud-panel-title">CALENDÁRIO</span>
         </div>
         <div class="cal-summary">
           <div class="cal-sumcard"><div class="lbl">TOTAL DO MÊS</div><div class="val">${moneyBR(totalSpent)}</div><div class="sub">limite: ${moneyBR(monthLimit)}</div></div>
@@ -10235,7 +10228,7 @@ function openProgPhotoModal(wkKey) {
 
   function showBtcEmpty(msg){
     const host = document.getElementById('btc-chart');
-    if (host) host.innerHTML = `<div class="btc-chart-empty">${msg||'CHART_DATA_UNAVAILABLE'}</div>`;
+    if (host) host.innerHTML = `<div class="btc-chart-empty">${msg||'Gráfico indisponível'}</div>`;
   }
 
   async function renderBTCChart(){
@@ -10256,7 +10249,7 @@ function openProgPhotoModal(wkKey) {
     panel.style.display = '';
 
     if (typeof LightweightCharts === 'undefined'){
-      showBtcEmpty('LIGHTWEIGHT_CHARTS_NOT_LOADED');
+      showBtcEmpty('Gráfico indisponível');
       return;
     }
 
@@ -10268,7 +10261,7 @@ function openProgPhotoModal(wkKey) {
       data = await fetchBTCOhlc(BTCC.period);
     } catch(e){
       console.warn('[BTC chart] fetch err', e);
-      showBtcEmpty('CHART_DATA_UNAVAILABLE');
+      showBtcEmpty('Gráfico indisponível');
       return;
     }
 
@@ -10599,7 +10592,7 @@ function openProgPhotoModal(wkKey) {
     document.getElementById('mc').innerHTML = `
       <div class="overlay" onclick="if(event.target===this)closeMC()">
         <div class="modal" style="max-width:440px">
-          <h3 style="font-family:var(--font-hud,'Orbitron',sans-serif);letter-spacing:.18em;color:var(--accent-l)">┤ TRANSACTION_CONFIRM ├</h3>
+          <h3 style="font-family:var(--font-hud,'Orbitron',sans-serif);letter-spacing:.18em;color:var(--accent-l)">Confirmar operação</h3>
           <div class="oli-confirm" style="margin:16px 0">
             <div class="row"><span class="k">ITEM</span><span class="v">${item.icon} ${item.name.toUpperCase()}</span></div>
             <div class="row"><span class="k">PRICE</span><span class="v">${moneyBR(item.price)}</span></div>
@@ -10888,10 +10881,10 @@ function renderViagens(){
     </div>`;
   }).join('');
   host.innerHTML = `
-    <div class="flex ai g8 mb16"><button class="btn btn-p" onclick="addViagem()">+ Nova Viagem</button></div>
+    <div class="flex ai g8 mb16"><button class="btn btn-p" onclick="addViagem()">+ Nova viagem</button></div>
     ${list.length
       ? `<div class="vg-grid">${cards}</div>`
-      : `<div class="vg-empty">Nenhuma viagem ainda. Clique em <strong style="color:var(--accent-l)">+ Nova Viagem</strong> para começar a planejar. ✈️</div>`}`;
+      : `<div class="vg-empty">Nenhuma viagem ainda. Clique em <strong style="color:var(--accent-l)">+ Nova viagem</strong> para começar a planejar.</div>`}`;
 }
 
 function _viagemTotais(orc, gasto){
@@ -11033,7 +11026,7 @@ function renderProcessos(){
   if (!body) return;
   const list = LS.processos.get();
   if (!list.length){
-    body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:28px">Nenhuma empresa ainda. Clique em <strong style="color:var(--accent-l)">+ Nova Empresa</strong>.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:28px">Nenhuma empresa ainda. Clique em <strong style="color:var(--accent-l)">+ Nova empresa</strong>.</td></tr>`;
     return;
   }
   const cols = ['curriculo','e1','e2','e3','e4'];
@@ -11151,10 +11144,10 @@ function renderAssets(){
     </div>`;
   }).join('');
   host.innerHTML = `
-    <div class="flex ai g8 mb16"><button class="btn btn-p" onclick="addAsset()">+ Novo Asset</button></div>
+    <div class="flex ai g8 mb16"><button class="btn btn-p" onclick="addAsset()">+ Novo bem</button></div>
     ${list.length
       ? `<div class="vg-grid">${cards}</div>`
-      : `<div class="vg-empty">Nenhum bem ainda. Carro, apartamento, o que você quer conquistar... Clique em <strong style="color:var(--accent-l)">+ Novo Asset</strong>. 🏛️</div>`}`;
+      : `<div class="vg-empty">Nenhum bem ainda. Clique em <strong style="color:var(--accent-l)">+ Novo bem</strong> para adicionar um carro, apartamento ou o que quiser conquistar.</div>`}`;
 }
 
 function renderAssetDetail(host, a){
@@ -11753,8 +11746,8 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
       <div class="cal2-grid">${cells}</div>
       <div class="cal2-legend">
         <span class="cal2-lg"><span class="cal2-dot cat-ev"></span> Seu evento</span>
-        <span class="cal2-lg">🎯 Prazo de Goal</span>
-        <span class="cal2-lg">◆ Prazo de Objetivo</span>
+        <span class="cal2-lg">🎯 Prazo de meta</span>
+        <span class="cal2-lg">◆ Prazo de objetivo</span>
       </div>`;
   };
 })();
@@ -12073,7 +12066,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
     host.innerHTML = `
       <div class="dhud">
         <div class="dhud-seg dhud-lvlseg" onclick="goto('xp')" title="Ver XP e regras" role="button" tabindex="0" style="cursor:pointer">
-          <div class="dhud-lvl"><span class="dhud-lvl-k">LEVEL</span><span class="dhud-lvl-n">${L.level}</span></div>
+          <div class="dhud-lvl"><span class="dhud-lvl-k">NÍVEL</span><span class="dhud-lvl-n">${L.level}</span></div>
           <div class="dhud-xp">
             <div class="dhud-xpbar"><div class="dhud-xpfill" style="width:${L.pct}%"></div></div>
             <div class="dhud-xptext">${L.into} / ${L.need} XP &middot; total ${xp} XP</div>
@@ -12084,10 +12077,9 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           <div class="dhud-v dhud-money">${brl(wealth)}</div>
         </div>
         <div class="dhud-seg">
-          <div class="dhud-k">&#128293; Streak treino</div>
+          <div class="dhud-k">&#128293; Sequência de treino</div>
           <div class="dhud-v">${streak} <span class="dhud-u">${streak===1?'dia':'dias'}</span></div>
         </div>
-        <div class="dhud-seg dhud-status"><span class="dhud-dot"></span> SYSTEM ONLINE</div>
       </div>`;
   };
 
@@ -12120,11 +12112,11 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           <div class="dcar-tag">${o.pinned?'&#9733; ':''}${esct(o.cat)}</div>
           <div class="dcar-name">${esct(o.txt)}</div>
           <div class="dcar-prog"><div class="dcar-pw"><div class="dcar-pb" style="width:${pct}%"></div></div><span class="dcar-pct${hasP?'':' muted'}">${hasP?pct+'%':'&mdash;'}</span></div>
-          <div class="dcar-sub">${hasP?'Progresso':'Defina o progresso em Goals'}${o.deadline?` &middot; ${fmtDate(o.deadline)}`:''}</div>
+          <div class="dcar-sub">${hasP?'Progresso':'Defina o progresso em Metas'}${o.deadline?` &middot; ${fmtDate(o.deadline)}`:''}</div>
         </div>
       </div>`;
-    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#9670;</div>Nenhum objetivo ainda. Crie e fixe (&#9733;) em <strong>Metas</strong>.</div>`;
-    host.innerHTML = block('&#9670; Objetivos Principais','db-obj-track',list.length,inner);
+    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#9670;</div><span>Nenhum objetivo ainda. Crie e fixe (&#9733;) em <strong>Metas</strong>.</span></div>`;
+    host.innerHTML = block('&#9670; Objetivos principais','db-obj-track',list.length,inner);
   };
 
   // ---- Goals ----
@@ -12149,7 +12141,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
           <div class="dcar-sub">${done} / ${target||'&mdash;'}${g.deadline?` &middot; ${fmtDate(g.deadline)}`:''}</div>
         </div>
       </div>`;
-    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#127919;</div>Nenhuma meta ativa. Crie em <strong>Metas</strong>.</div>`;
+    }).join('') : `<div class="dcar-empty" onclick="goto('goals')"><div class="dcar-empty-ico">&#127919;</div><span>Nenhuma meta ativa. Crie em <strong>Metas</strong>.</span></div>`;
     host.innerHTML = block('&#127919; Metas','db-goal-track',goals.length,inner);
   };
 
@@ -12161,7 +12153,7 @@ body.is-mobile .dcar-slide{flex-basis:260px}
     const entry = (typeof ndNormalize==='function') ? ndNormalize(raw) : {today:(raw&&raw.today)||'',week:(raw&&raw.week)||''};
     host.innerHTML = `
       <div class="dtoday">
-        <div class="dtoday-hd"><span class="dtoday-t">&#128203; Hoje &amp; Semana</span><span class="dtoday-link" onclick="goto('notediario')">abrir Note Di&aacute;rio &rsaquo;</span></div>
+        <div class="dtoday-hd"><span class="dtoday-t">&#128203; Hoje &amp; Semana</span><span class="dtoday-link" onclick="goto('notediario')">abrir Di&aacute;rio &rsaquo;</span></div>
         <div class="dtoday-grid">
           <div>
             <div class="dtoday-lbl">&#127919; Hoje <span class="nd-save-status"></span></div>
@@ -12226,24 +12218,25 @@ body.is-mobile .dcar-slide{flex-basis:260px}
         const tip=JSON.stringify({title:cell.key, rows:[
           ['TREINO', p.treino?'✓':'—'],
           ['DIETA ≥'+DT+'%', p.diet?'✓':'—'],
-          ['NOTE', p.note?'✓':'—'],
+          ['DIÁRIO', p.note?'✓':'—'],
           ['FINANÇAS', p.fin?'✓':'—'],
           ['SCORE', p.level+'/4']
         ]});
         cells+=`<div class="dah-cell lvl-${lv<0?0:lv}" style="grid-column:${c+1};grid-row:${r+1}" data-tooltip='${escapeAttr(tip)}'></div>`;
       });
     }
-    let months=''; monthLabels.forEach(ml=>{ months+=`<span class="dah-mo" style="grid-column:${ml.col+1}">${ml.label}</span>`; });
-    const filters=[['all','Tudo'],['treino','Treino'],['diet','Dieta'],['note','Note']].map(f=>`<button class="dah-f ${dahFilter===f[0]?'on':''}" onclick="setDahFilter('${f[0]}')">${f[1]}</button>`).join('');
+    let months=''; monthLabels.forEach((ml,i)=>{ const nx=monthLabels[i+1]; if(nx && nx.col-ml.col<3) return; months+=`<span class="dah-mo" style="grid-column:${ml.col+1}">${ml.label}</span>`; });
+    const filters=[['all','Tudo'],['treino','Treino'],['diet','Dieta'],['note','Diário']].map(f=>`<button class="dah-f ${dahFilter===f[0]?'on':''}" onclick="setDahFilter('${f[0]}')">${f[1]}</button>`).join('');
     const legend=`<span class="dah-lg-t">menos</span>${[0,1,2,3,4].map(l=>`<span class="dah-sq lvl-${l}"></span>`).join('')}<span class="dah-lg-t">mais</span>`;
     host.innerHTML=`
-      <div class="dah-hd"><span class="dah-title">Atividade Di&aacute;ria</span><div class="dah-legend">${legend}</div></div>
+      <div class="dah-hd"><span class="dah-title">Atividade di&aacute;ria</span><div class="dah-legend">${legend}</div></div>
       <div class="dah-filters">${filters}</div>
       <div class="dah-scroll"><div class="dah-inner">
-        <div class="dah-months" style="grid-template-columns:repeat(53,13px)">${months}</div>
-        <div class="dah-grid" style="grid-template-columns:repeat(53,13px);grid-template-rows:repeat(7,13px)">${cells}</div>
+        <div class="dah-months" style="grid-template-columns:repeat(53,minmax(10px,1fr))">${months}</div>
+        <div class="dah-grid" style="grid-template-columns:repeat(53,minmax(10px,1fr))">${cells}</div>
       </div></div>
-      <div class="dah-foot">Sinais reais por dia: treino, dieta &ge;${DT}%, note di&aacute;rio e finan&ccedil;as registradas.</div>`;
+      <div class="dah-foot">Cada quadrado é um dia: treino, dieta &ge;${DT}%, diário e gastos registrados.</div>`;
+    try{ const sc=host.querySelector(".dah-scroll"); if(sc) requestAnimationFrame(()=>{ sc.scrollLeft=sc.scrollWidth; }); }catch(e){}
   };
 
   // ---- Primeira pintura (o init rodou antes destas definições) ----
@@ -12681,7 +12674,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       : `<div class="dtt-empty">Sem tarefas hoje. <span onclick="goto('notediario')">Adicionar →</span></div>`;
     host.innerHTML = `
       <div class="dtoday">
-        <div class="dtoday-hd"><span class="dtoday-t">📋 Tarefas de Hoje ${tasks.length?`<span class="ndt-xp-sum">${done}/${tasks.length}</span>`:''}</span><span class="dtoday-link" onclick="goto('notediario')">Note Diário ›</span></div>
+        <div class="dtoday-hd"><span class="dtoday-t">📋 Tarefas de hoje ${tasks.length?`<span class="ndt-xp-sum">${done}/${tasks.length}</span>`:''}</span><span class="dtoday-link" onclick="goto('notediario')">Diário ›</span></div>
         <div class="dtoday-tasks">${list}</div>
         <input class="dtoday-add-inp" data-dtadd="${key}" placeholder="+ tarefa rápida (Enter)" onkeydown="if(event.key==='Enter'){dtAddFromInput('${key}',this)}">
         ${weekTxt?`<div class="dtoday-week"><span class="dtoday-week-lbl">Foco da semana</span>${esct(weekTxt).slice(0,140)}${weekTxt.length>140?'…':''}</div>`:''}
@@ -12720,7 +12713,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
 
     document.getElementById('nd-card').innerHTML = `
       <div class="nd-sec">
-        <div class="nd-sec-hd">🎯 O que precisa ser feito hoje ${tasks.length?`<span class="ndt-xp-sum">${doneXP}/${totXP} XP · ${tasks.filter(t=>t.done).length}/${tasks.length}</span>`:''}</div>
+        <div class="nd-sec-hd">🎯 Tarefas de hoje ${tasks.length?`<span class="ndt-xp-sum">${doneXP}/${totXP} XP · ${tasks.filter(t=>t.done).length}/${tasks.length}</span>`:''}</div>
         <div class="ndt-list">${taskRows || '<div class="ndt-empty">Nenhuma tarefa. Adicione abaixo — cada uma pode valer XP.</div>'}</div>
         <div class="ndt-add">
           <input class="ndt-add-inp" data-dtadd="${key}" placeholder="+ Nova tarefa (Enter)" onkeydown="if(event.key==='Enter'){dtAddFromInput('${key}',this)}">
@@ -12728,12 +12721,12 @@ body.is-mobile .ndt-add>.btn{width:100%}
         </div>
       </div>
       <div class="nd-sec">
-        <div class="nd-sec-hd">📅 O que precisa ser feito essa semana <span class="ndt-xp-sum" style="color:var(--gs-text-3)">persiste a semana toda</span></div>
+        <div class="nd-sec-hd">📅 Foco da semana</div>
         <textarea placeholder="Metas e compromissos da semana (vale de segunda a domingo)…" oninput="weekNoteInput('${weekKey}',this.value)">${esct(weekTxt)}</textarea>
       </div>
       <div class="nd-sec">
         <div class="nd-sec-hd">💭 Anotações gerais <span class="nd-save-status" id="nd-status-general"></span></div>
-        <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre pra qualquer anotação...">${esct(entry.general)}</textarea>
+        <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre para qualquer anotação…">${esct(entry.general)}</textarea>
       </div>`;
 
     const gen = document.querySelector('#nd-card textarea[data-nd-field="general"]');
@@ -12928,8 +12921,8 @@ body.is-mobile .ndt-add>.btn{width:100%}
       const gItem=it(`Progresso médio das metas ativas: ${g.avg}%`, g.avg>=50?'good':g.avg>=20?'warn':'bad', `${g.active} ativas · ${g.tier1} Tier 1`);
       (gItem.status==='good'?onTrack:offTrack).push(gItem);
       if(g.objCount) onTrack.push(it(`Objetivos: progresso médio ${g.objAvg}%`, g.objAvg>=50?'good':'warn', `${g.objCount} definidos`));
-      if(g.overdue) risks.push(it(`${g.overdue} meta(s) com prazo vencido`, 'bad', 'revise prazos em Goals'));
-    } else offTrack.push(it('Nenhuma meta ativa definida', 'warn', 'crie metas em Goals'));
+      if(g.overdue) risks.push(it(`${g.overdue} meta(s) com prazo vencido`, 'bad', 'revise os prazos em Metas'));
+    } else offTrack.push(it('Nenhuma meta ativa definida', 'warn', 'crie metas em Metas'));
 
     // Execution / tasks
     if(hasTasks){
@@ -12939,7 +12932,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       if(prev.taskRate!=null && cur.taskRate!=null && Math.abs(cur.taskRate-prev.taskRate)>=0.1)
         changes.push(it(`Conclusão de tarefas: ${pctOf(prev.taskRate)} → ${pctOf(cur.taskRate)}`, cur.taskRate>=prev.taskRate?'good':'warn'));
       if(cur.taskRate<0.4) risks.push(it('Execução de tarefas abaixo do esperado', 'bad', pctOf(cur.taskRate)));
-    } else execution.push(it('Sem tarefas registradas no período', 'warn', 'adicione tarefas no Note Diário'));
+    } else execution.push(it('Sem tarefas registradas no período', 'warn', 'adicione tarefas no Diário'));
 
     // Interviews (Entrevistas)
     if(hasProc){
@@ -13015,7 +13008,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
     if(type==='grand') sections.push({ t:'💰 Posição Financeira', items:financial.length?financial:[it('Sem dados financeiros no período.','warn')] });
     sections.push({ t:'🚨 Riscos / Pontos de Atenção', items: risks.length?risks:[it('Nenhum risco crítico identificado.','good')] });
     sections.push({ t:'🎯 Ações Recomendadas', items:recs });
-    sections.push({ t:`📌 Próximos Passos — ${type==='grand'?'até o próximo Grand Council':'próxima semana'}`, items:priorities.slice(0,5) });
+    sections.push({ t:`📌 Próximos Passos — ${type==='grand'?'até a próxima revisão mensal':'próxima semana'}`, items:priorities.slice(0,5) });
 
     return { id:uid(), type, date:keyOf(new Date()), createdAt:(function(){try{return new Date().toISOString();}catch(e){return '';}})(), days, verdict, summary, sections, metrics:snapshot, status:'completed' };
   }
@@ -13028,15 +13021,16 @@ body.is-mobile .ndt-add>.btn{width:100%}
     if(has) return {s:'completed'};
     // sexta = getDay()===5; sáb/dom também liberam
     if(today.getDay()===5 || today.getDay()===6 || today.getDay()===0) return {s:'ready'};
-    const diff=(5-today.getDay()+7)%7; const nx=new Date(today); nx.setDate(today.getDate()+diff);
+    const diff=(5-today.getDay()+7)%7; const nx=new Date(today); nx.setHours(12,0,0,0); nx.setDate(today.getDate()+diff);
     return {s:'upcoming', when:keyOf(nx)};
   }
   function grandStatus(){
     const today=new Date(); const mk=keyOf(today).slice(0,7);
     const has=reviews().some(r=>r.type==='grand' && r.date.slice(0,7)===mk);
     if(has) return {s:'completed'};
-    if(today.getDate()>=30) return {s:'ready'};
-    const nx=new Date(today.getFullYear(), today.getMonth(), 30);
+    const lastDay=new Date(today.getFullYear(), today.getMonth()+1, 0).getDate(); const gDay=Math.min(30,lastDay);
+    if(today.getDate()>=gDay) return {s:'ready'};
+    const nx=new Date(today.getFullYear(), today.getMonth(), gDay, 12);
     return {s:'upcoming', when:keyOf(nx)};
   }
 
@@ -13058,14 +13052,14 @@ body.is-mobile .ndt-add>.btn{width:100%}
 
   function cycleCard(type){
     const meta = type==='weekly'
-      ? { ic:'🗓️', name:'Weekly Council', cad:'Toda sexta-feira', st:weeklyStatus(),
-          desc:'Revisão <b>tática</b> recorrente: Treino & Dieta, Orçamento, Metas e consistência de tarefas na última semana.' }
-      : { ic:'🏛️', name:'Grand Council', cad:'Dia 30 de cada mês', st:grandStatus(),
-          desc:'Revisão <b>estratégica</b> ampla: sumário executivo, metas & objetivos, saúde, posição financeira, execução, desvios e prioridades.' };
+      ? { ic:'🗓️', name:'Revisão semanal', cad:'Toda sexta-feira', st:weeklyStatus(),
+          desc:'Treino, dieta, gastos, metas e tarefas da última semana.' }
+      : { ic:'🏛️', name:'Revisão mensal', cad:'Todo dia 30', st:grandStatus(),
+          desc:'Visão do mês: metas, objetivos, saúde, finanças, execução e prioridades.' };
     let st = meta.st.s;
     if(cnlProcessing===type) st='processing';
     if(cnlProcessing==='__fail_'+type) st='failed';
-    const label={upcoming:'Agendado',ready:'Pronto p/ gerar',processing:'Processando',completed:'Concluído',failed:'Indisponível'}[st];
+    const label={upcoming:'Agendado',ready:'Pronto',processing:'Processando',completed:'Concluído',failed:'Indisponível'}[st];
     let action='';
     if(st==='ready') action=`<button class="btn btn-p" onclick="councilGenerate('${type}')">▶ Gerar revisão</button>`;
     else if(st==='processing') action=`<span class="cnl-spin"></span> <span class="cnl-cyc-sub">Analisando seus dados…</span>`;
@@ -13088,7 +13082,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       <div class="cnl-sec"><div class="cnl-sec-t">${s.t}</div><div class="cnl-items">${
         s.items.map(i=>`<div class="cnl-it ${i.status}"><span class="cnl-it-dot"></span><div class="cnl-it-body"><div class="cnl-it-text">${mdb(i.text)}</div>${i.metric?`<div class="cnl-it-metric">${esct(i.metric)}</div>`:''}</div></div>`).join('')
       }</div></div>`).join('');
-    const title = rev.type==='grand'?'Grand Council':'Weekly Council';
+    const title = rev.type==='grand'?'Revisão mensal':'Revisão semanal';
     return `
       <button class="cnl-back" onclick="councilBack()">← Voltar</button>
       <div class="cnl-det-hd"><span class="cnl-det-title">${rev.type==='grand'?'🏛️':'🗓️'} ${title}</span></div>
@@ -13110,14 +13104,13 @@ body.is-mobile .ndt-add>.btn{width:100%}
     const histHtml = hist.length
       ? hist.map(r=>`<div class="cnl-hrow" onclick="councilOpen('${r.id}')">
           <span class="cnl-htype">${r.type==='grand'?'🏛️':'🗓️'}</span>
-          <div class="cnl-hmain"><div class="cnl-htitle">${r.type==='grand'?'Grand Council':'Weekly Council'} — ${fmtShort(r.date)}</div><div class="cnl-hsub">janela ${r.days} dias · ${r.sections.length} seções</div></div>
+          <div class="cnl-hmain"><div class="cnl-htitle">${r.type==='grand'?'Revisão mensal':'Revisão semanal'} — ${fmtShort(r.date)}</div><div class="cnl-hsub">janela ${r.days} dias · ${r.sections.length} seções</div></div>
           <span class="cnl-hverdict ${r.verdict.s}">${r.verdict.t}</span>
         </div>`).join('')
       : `<div class="cnl-empty">Nenhuma revisão ainda. Gere a primeira acima quando estiver disponível.</div>`;
     host.innerHTML = `
-      <div class="cnl-intro">O Council analisa periodicamente as áreas da sua vida — <b>Treino & Dieta, Orçamento, Metas, Objetivos e Execução</b> — e entrega uma avaliação estruturada de alinhamento, riscos e prioridades. Como um comitê de performance, não um chat.</div>
       <div class="cnl-cycles">${cycleCard('weekly')}${cycleCard('grand')}</div>
-      <div class="cnl-hist-hd">Histórico de Revisões</div>
+      <div class="cnl-hist-hd">Histórico de revisões</div>
       <div class="cnl-hist">${histHtml}</div>`;
   };
 
@@ -13419,7 +13412,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
     const totXP =tasks.reduce((s,t)=>s+(parseInt(t.xp)||0)+ (t.subs||[]).reduce((a,su)=>a+(parseInt(su.xp)||0),0),0);
     document.getElementById('nd-card').innerHTML = `
       <div class="nd-sec">
-        <div class="nd-sec-hd">🎯 O que precisa ser feito hoje ${tasks.length?`<span class="ndt-xp-sum">${doneXP}/${totXP} XP · ${tasks.filter(t=>t.done).length}/${tasks.length}</span>`:''}</div>
+        <div class="nd-sec-hd">🎯 Tarefas de hoje ${tasks.length?`<span class="ndt-xp-sum">${doneXP}/${totXP} XP · ${tasks.filter(t=>t.done).length}/${tasks.length}</span>`:''}</div>
         <div class="ndt-list">${tasks.map(t=>taskRow(key,t)).join('') || '<div class="ndt-empty">Nenhuma tarefa. Adicione abaixo — cada uma vale XP e pode ter micro-atividades.</div>'}</div>
         <div class="ndt-add">
           <input class="ndt-add-inp" data-dtadd="${key}" placeholder="+ Nova tarefa (Enter)" onkeydown="if(event.key==='Enter'){dtAddFromInput('${key}',this)}">
@@ -13427,12 +13420,12 @@ body.is-mobile .ndt-add>.btn{width:100%}
         </div>
       </div>
       <div class="nd-sec">
-        <div class="nd-sec-hd">📅 O que precisa ser feito essa semana <span class="ndt-xp-sum" style="color:var(--gs-text-3)">persiste a semana toda</span></div>
+        <div class="nd-sec-hd">📅 Foco da semana</div>
         <textarea placeholder="Metas e compromissos da semana (vale de segunda a domingo)…" oninput="weekNoteInput('${weekKey}',this.value)">${esct(weekTxt)}</textarea>
       </div>
       <div class="nd-sec">
         <div class="nd-sec-hd">💭 Anotações gerais <span class="nd-save-status" id="nd-status-general"></span></div>
-        <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre pra qualquer anotação...">${esct(entry.general)}</textarea>
+        <textarea data-nd-field="general" data-nd-key="${key}" placeholder="Livre para qualquer anotação…">${esct(entry.general)}</textarea>
       </div>`;
     const gen=document.querySelector('#nd-card textarea[data-nd-field="general"]');
     if(gen && typeof ndOnInput==='function') gen.addEventListener('input', ndOnInput);
@@ -13467,10 +13460,10 @@ body.is-mobile .ndt-add>.btn{width:100%}
     host.innerHTML = `
       <div class="xp-grid">
         <div class="xp-card wide">
-          <div class="xp-card-t">Player Status <span style="font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3);font-weight:400">XP líquido = ganho − retirado · sincronizado com o HUD</span>
+          <div class="xp-card-t">Seu nível
             <button class="xp-reset-btn" onclick="xpConfirmReset()" title="Zerar XP e recomeçar a contagem agora">↺ Zerar XP</button></div>
           <div class="xps">
-            <div class="xps-lvl"><span class="xps-lvl-k">LEVEL</span><span class="xps-lvl-n">${L.level}</span></div>
+            <div class="xps-lvl"><span class="xps-lvl-k">NÍVEL</span><span class="xps-lvl-n">${L.level}</span></div>
             <div class="xps-main">
               <div class="xps-tot">${total} <small>XP líquido</small></div>
               <div class="xps-bar"><div class="xps-fill" style="width:${L.pct}%"></div></div>
@@ -13485,47 +13478,46 @@ body.is-mobile .ndt-add>.btn{width:100%}
           </div>
         </div>
         <div class="xp-card">
-          <div class="xp-card-t">⚡ XP Disponível Hoje</div>
+          <div class="xp-card-t">⚡ XP disponível hoje</div>
           <div class="xp-av">${avHtml}</div>
         </div>
         <div class="xp-card">
-          <div class="xp-card-t">Categorias de Atividade <span style="font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3);font-weight:400">ganho por fonte</span></div>
+          <div class="xp-card-t">XP por área</div>
           <div class="xp-cats">
-            ${cat('Tarefas · Note Diário','📋',gb.tasks)}
-            ${cat('Saúde · Treino e Dieta','💪',gb.health)}
-            ${cat('Missões · Goals','🎯',gb.goals)}
-            ${cat('100 Tasks','💯',gb.tasks100)}
+            ${cat('Tarefas','📋',gb.tasks)}
+            ${cat('Saúde','💪',gb.health)}
+            ${cat('Metas','🎯',gb.goals)}
+            ${cat('Desafios','💯',gb.tasks100)}
           </div>
         </div>
         <div class="xp-card">
-          <div class="xp-card-t">⚠️ XP Negativo <span style="font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3);font-weight:400">penalidades (já descontadas)</span></div>
+          <div class="xp-card-t">⚠️ Penalidades <span style="font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3);font-weight:400">já descontadas</span></div>
           <div class="xp-cfg" style="grid-template-columns:1fr">
             ${penIt('penDietUnder','🥗 Dieta < '+DT+'% · por dia', pen.diet+(pen.dietDays?' ('+pen.dietDays+'d)':''))}
             ${penIt('penTaskLate','⏰ Tarefa atrasada · por dia', pen.late+(pen.lateTasks?' ('+pen.lateTasks+' tarefa(s))':''))}
           </div>
-          <div class="xp-rules-hint">Cada dia de dieta abaixo de ${DT}% e cada dia de atraso de uma tarefa retiram XP — já descontado do líquido acima.</div>
         </div>
         <div class="xp-card">
           <div class="xp-card-t">Histórico de XP</div>
           <div class="xp-hist">${histHtml}</div>
         </div>
         <div class="xp-card wide">
-          <div class="xp-card-t">⚙ Regras de XP <span style="font-family:var(--font-mono);font-size:10px;color:var(--gs-text-3);font-weight:400">por categoria · balanceável</span></div>
+          <div class="xp-card-t">⚙ Regras de XP</div>
           <div class="xp-presets">
             <span class="xp-presets-l">⚖ Balancear:</span>
             <button class="xp-preset" onclick="XP.applyPreset('equilibrado')">Equilibrado</button>
-            <button class="xp-preset" onclick="XP.applyPreset('saude')">💪 Foco Saúde</button>
-            <button class="xp-preset" onclick="XP.applyPreset('metas')">🎯 Foco Metas</button>
-            <button class="xp-preset" onclick="XP.applyPreset('rotina')">📋 Foco Rotina</button>
+            <button class="xp-preset" onclick="XP.applyPreset('saude')">💪 Foco em saúde</button>
+            <button class="xp-preset" onclick="XP.applyPreset('metas')">🎯 Foco em metas</button>
+            <button class="xp-preset" onclick="XP.applyPreset('rotina')">📋 Foco em rotina</button>
             <button class="xp-preset xp-preset-g" onclick="XP.reset()">↺ Padrão</button>
           </div>
           <div class="xp-rulegrps">
-            ${ruleGrp('📋','Rotina & Tarefas', gb.tasks, 'Tarefas e sub-tarefas concluídas no Note Diário', [['dailyTaskDefault','Tarefa concluída · Note Diário'],['microDefault','Sub-tarefa concluída · Note Diário']])}
-            ${ruleGrp('💪','Saúde', gb.health, 'Treino e dieta registrados em Treino e Dieta', [['treinoDay','Treino registrado · por dia'],['dietDay','Dieta ≥'+DT+'% · por dia']])}
-            ${ruleGrp('🎯','Metas', gb.goals, 'Missões concluídas em Goals', [['goalComplete','Missão concluída · Goals']])}
-            ${ruleGrp('💯','100 Tasks', gb.tasks100, 'Fichas concluídas em 100 Tasks', [['task100Done','Ficha concluída · 100 Tasks']])}
+            ${ruleGrp('📋','Tarefas', gb.tasks, 'Tarefas concluídas no Diário', [['dailyTaskDefault','Tarefa concluída'],['microDefault','Sub-tarefa concluída']])}
+            ${ruleGrp('💪','Saúde', gb.health, 'Registros em Treino e Dieta', [['treinoDay','Treino registrado · por dia'],['dietDay','Dieta ≥'+DT+'% · por dia']])}
+            ${ruleGrp('🎯','Metas', gb.goals, 'Missões concluídas em Metas', [['goalComplete','Missão concluída']])}
+            ${ruleGrp('💯','Desafios', gb.tasks100, 'Desafios concluídos', [['task100Done','Desafio concluído']])}
           </div>
-          <div class="xp-rules-hint">As barras mostram o <b>peso</b> de cada categoria no seu XP ganho — ajuste os valores ou use um preset para balancear.</div>
+          <div class="xp-rules-hint">As barras mostram o peso de cada área no seu XP — ajuste os valores ou use um dos atalhos acima.</div>
         </div>
       </div>`;
   };
@@ -13852,6 +13844,42 @@ body.is-mobile .subnav::-webkit-scrollbar{display:none}
     var(--vc-sun,none) 50% calc(100% + 1vh)/32vh 32vh no-repeat,
     radial-gradient(50vh 32vh at 50% calc(100% - 16vh),rgba(255,92,160,.28),transparent 70%),
     var(--vc-sky);}
+}
+
+/* ===== Revisão geral (v2.8): alinhamentos e proporções ===== */
+/* Hoje · 6 indicadores em grade fechada (3 por linha; 2 no celular) */
+#db-cards{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.dcar-empty span{display:block}
+/* Hoje · HUD no celular: nível em cima, patrimônio e sequência lado a lado */
+body.is-mobile .dhud{display:grid !important;grid-template-columns:1fr 1fr}
+body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
+/* Mapas de atividade ocupam a largura toda (rolam no celular) */
+.dah-inner{display:block !important;min-width:620px}
+.dah-cell{width:auto !important;height:auto !important;aspect-ratio:1}
+#saude-heatmap .heatmap-svg{display:block;width:100%;height:auto;min-width:640px}
+/* Diário · sem a decoração de caderno (fonte serifada e furos) */
+#page-notediario .nd-sec{padding:16px 20px 18px !important}
+#page-notediario .nd-sec::before,#page-notediario .nd-sec::after{display:none !important}
+#page-notediario .nd-sec-hd{font-family:var(--font-hud) !important;letter-spacing:.08em !important}
+#page-notediario .nd-sec textarea{padding:8px 12px !important}
+/* Metas · objetivo: estrela ao lado do nome, progresso e prazo sem cortar */
+.obj-top{display:flex;align-items:center;gap:6px;min-width:0}
+.obj-top .obj-inp{flex:1;min-width:0}
+.obj-date{min-width:0 !important}
+.obj-box-hd{justify-content:flex-start !important}
+/* Gastos · limite do mês alinhado em uma linha */
+.ctrl-limit-row{display:flex;align-items:center;gap:12px;margin-left:auto}
+/* Navegação de período (mês/semana) numa linha só no celular */
+@media(max-width:760px){
+  #db-cards{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
+  #db-cards .card{padding:14px !important}
+  .period-nav{flex-wrap:nowrap !important;gap:6px !important}
+  .pn-t{display:none}
+  body .period-nav .btn,body .nd-nav .btn{padding:8px 14px !important;flex:none;min-width:44px}
+  .period-nav > span{min-width:0 !important;flex:1;font-size:13px !important;letter-spacing:.02em !important}
+  .saude-section-title{flex-wrap:wrap;row-gap:2px}
+  .prog-photo-wrap{aspect-ratio:4/3;max-height:260px}
+  .ctrl-limit-row{margin-left:0;width:100%;justify-content:space-between}
 }
 </style>
 <script id="theme-vice-script">
