@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.16.0  ◉ ONLINE";
+  content:"v2.17.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5353,7 +5353,7 @@ return new Promise(function(res,rej){
       <div class="reg-sec-hd"><span class="reg-sec-t">📋 Esperado para hoje</span><span class="reg-sec-sub" id="reg-plan-sum"></span></div>
       <div class="tw">
         <table class="reg-plan-tbl">
-          <thead><tr><th style="width:48px"></th><th>Tarefa</th><th style="width:260px">Missão</th><th style="width:110px;text-align:right">XP</th><th style="width:110px">Status</th><th style="width:48px"></th></tr></thead>
+          <thead><tr><th style="width:48px"></th><th>Tarefa</th><th>Missão</th><th style="width:104px">Tempo</th><th style="width:96px;text-align:right">XP</th><th style="width:110px">Status</th><th style="width:48px"></th></tr></thead>
           <tbody id="reg-plan-body"></tbody>
         </table>
       </div>
@@ -5365,7 +5365,7 @@ return new Promise(function(res,rej){
       <div class="tw">
         <table>
           <thead><tr>
-            <th>Data</th><th>Categoria</th><th>Item</th><th style="text-align:right">Quantidade</th><th>Notas</th><th></th>
+            <th>Data</th><th>Categoria</th><th>Item</th><th style="text-align:right">Quantidade</th><th>Tempo</th><th>Notas</th><th></th>
           </tr></thead>
           <tbody id="backlog-body"></tbody>
         </table>
@@ -6611,6 +6611,20 @@ function catSlug(cat) {
   return CATS.find(c => c.key === cat)?.slug || 'cat-sq';
 }
 
+// ---- Tempo gasto (minutos). Aceita "90", "45m", "45min", "1h", "1h30", "1:30", "1,5h" ----
+function parseDur(v){
+  const s = String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,'');
+  if (!s) return 0;
+  let m = s.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1]*60 + +m[2];
+  m = s.match(/^(\d+(?:[.,]\d+)?)h(?:(\d{1,2})(?:m|min)?)?$/); if (m) return Math.round(parseFloat(m[1].replace(',','.'))*60) + (m[2] ? +m[2] : 0);
+  m = s.match(/^(\d+)(?:m|min)?$/); if (m) return +m[1];
+  return 0;
+}
+function fmtDur(min){ min = Math.round(+min||0); if (min <= 0) return ''; const h = Math.floor(min/60), m = min%60; return h ? (m ? h+'h '+m+'min' : h+'h') : m+'min'; }
+function fmtDurIn(min){ min = Math.round(+min||0); if (min <= 0) return ''; const h = Math.floor(min/60), m = min%60; return h ? (m ? h+'h'+String(m).padStart(2,'0') : h+'h') : m+'min'; }
+// Tempo total investido numa missão = soma do tempo dos registros dela (inclui os automáticos das tarefas)
+function goalMins(goalId){ return LS.backlog.get().filter(e => e.goalId === goalId).reduce((s,e) => s + (+e.mins||0), 0); }
+
 // Calcula total feito de uma meta somando todas as entradas do backlog
 function goalDone(goalId) {
   return LS.backlog.get()
@@ -7023,6 +7037,7 @@ function gcard(g, slug, isCompleted) {
         <div class="pw" style="flex:1"><div class="pb" id="gb-${g.id}" style="width:${pct}%"></div></div>
         <span class="gcard-prog-txt" id="gt-${g.id}">${done} / ${target} · ${pct}%</span>
       </div>
+      ${goalMins(g.id)?`<div class="gcard-time">⏱ ${fmtDur(goalMins(g.id))} investidos</div>`:''}
 
       ${isCompleted ? `<button class="btn btn-g" style="width:100%;margin-top:10px;font-size:11px" onclick="reopenGoal('${g.id}')">↩ Reabrir meta</button>` : ''}
     </div>`;
@@ -7101,7 +7116,7 @@ function achOpenGoal(id) {
   const pct = target > 0 ? Math.min(100, Math.round(d/target*100)) : 0;
   const isDone = isGoalDone(g);
   achModal({ kind:'Missão', name:g.name||'(sem nome)', cat:g.category, img:g.image, done:isDone,
-    lines:[`Progresso: <b>${d} / ${target||'—'}</b> (${pct}%)`, g.deadline?`Prazo: <b>${fmtD(g.deadline)}</b>`:''],
+    lines:[`Progresso: <b>${d} / ${target||'—'}</b> (${pct}%)`, goalMins(g.id)?`Tempo investido: <b>${fmtDur(goalMins(g.id))}</b>`:'', g.deadline?`Prazo: <b>${fmtD(g.deadline)}</b>`:''],
     action: isDone ? `<button class="btn btn-g" onclick="closeMC();reopenGoal('${g.id}')">↩ Reabrir missão</button>` : `<button class="btn btn-p" onclick="closeMC();goto('goals')">Abrir em Metas</button>` });
 }
 // Detalhe de uma conquista (objetivo)
@@ -7168,7 +7183,7 @@ function blFiltered(){
   // "Feito" = registros nas metas (LS.backlog) + tarefas concluídas (LS.daytasks)
   const tasksDone = [];
   const linked = new Set(LS.backlog.get().filter(e => e.fromTask).map(e => e.fromTask));
-  try { const s = LS.daytasks.get()||{}; Object.keys(s).forEach(k => (s[k]||[]).forEach(t => { if (t && t.done && !(t.goalId && linked.has(t.id))) tasksDone.push({ kind:'task', id:t.id, date:k, title:t.title||'Tarefa', xp:parseInt(t.xp)||0, subs:t.subs||[] }); })); } catch(e){}
+  try { const s = LS.daytasks.get()||{}; Object.keys(s).forEach(k => (s[k]||[]).forEach(t => { if (t && t.done && !(t.goalId && linked.has(t.id))) tasksDone.push({ kind:'task', id:t.id, date:k, title:t.title||'Tarefa', xp:parseInt(t.xp)||0, mins:+t.mins||0, subs:t.subs||[] }); })); } catch(e){}
   const all = LS.backlog.get().concat(tasksDone).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const goalMap = Object.fromEntries(LS.goals.get().map(g => [g.id, g]));
   const q = (blView.q||'').trim().toLowerCase();
@@ -7215,7 +7230,7 @@ function renderBacklogBody(){
   if (cnt) cnt.textContent = filtered.length === all.length ? `${all.length} ${all.length===1?'item':'itens'}` : `${filtered.length} de ${all.length}`;
 
   if (!filtered.length){
-    body.innerHTML = `<tr><td colspan="6" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nada feito ainda. Conclua uma tarefa ou registre em uma meta.'}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="7" class="empty">${all.length ? 'Nenhum resultado para o filtro atual.' : 'Nada feito ainda. Conclua uma tarefa ou registre em uma meta.'}</td></tr>`;
     return;
   }
   const row = e => {
@@ -7227,6 +7242,7 @@ function renderBacklogBody(){
         <td><span class="bl-cat-tag cat-task">Tarefa</span></td>
         <td style="font-weight:500">${esc(e.title)}</td>
         <td style="text-align:right;font-weight:700;color:var(--gs-blue-l);font-family:var(--font-mono)">${e.xp?'+'+e.xp+' XP':'✓'}</td>
+        <td class="bl-time">${fmtDur(e.mins)||'—'}</td>
         <td style="color:var(--gs-text-2)">${e.subs.length?`${sd}/${e.subs.length} micro-atividades`:''}</td>
         <td class="bl-actions"><button class="bl-ic" title="Desmarcar (volta para pendente)" onclick="dtToggle('${e.date}','${e.id}')">↺</button></td>
       </tr>`;
@@ -7239,6 +7255,7 @@ function renderBacklogBody(){
         <td>${g ? `<span class="bl-cat-tag ${slug}">${esc(g.category)}</span>` : '<span style="color:var(--gs-text-3)">—</span>'}</td>
         <td style="font-weight:500">${g ? esc(g.name || '(sem nome)') : '<span style="color:var(--gs-danger)">meta removida</span>'}</td>
         <td style="text-align:right;font-weight:700;color:var(--gs-blue-l);font-family:var(--font-mono)">${esc(String(e.amount))}</td>
+        <td class="bl-time">${fmtDur(e.mins)||'—'}</td>
         <td style="color:var(--gs-text-2)">${esc(e.notes||'')}</td>
         <td class="bl-actions"><button class="bl-ic" title="Editar" onclick="editBacklog('${e.id}')">✎</button><button class="bl-ic bl-ic-d" title="Excluir" onclick="delBacklog('${e.id}')">✕</button></td>
       </tr>`;
@@ -7247,7 +7264,7 @@ function renderBacklogBody(){
   const older  = filtered.slice(5);
   let html = recent.map(row).join('');
   if (older.length){
-    html += `<tr class="bl-hist-row"><td colspan="6"><button class="bl-hist-btn" onclick="toggleBlHist()">${blView.histOpen?'▾':'▸'} Histórico — ${older.length} ${older.length===1?'item anterior':'itens anteriores'}</button></td></tr>`;
+    html += `<tr class="bl-hist-row"><td colspan="7"><button class="bl-hist-btn" onclick="toggleBlHist()">${blView.histOpen?'▾':'▸'} Histórico — ${older.length} ${older.length===1?'item anterior':'itens anteriores'}</button></td></tr>`;
     if (blView.histOpen) html += older.map(row).join('');
   }
   body.innerHTML = html;
@@ -7278,6 +7295,7 @@ function openBacklogModal(entry) {
           </select>
         </div>
         <div class="fg"><label>Quantidade realizada</label><input id="bl-amount" type="number" step="any" value="${e.amount}" placeholder="Ex: 2"></div>
+        <div class="fg"><label>Tempo que levou (opcional)</label><input id="bl-mins" value="${fmtDurIn(e.mins)}" placeholder="Ex: 45min, 1h30, 1:15"></div>
         <div class="fg"><label>Notas (opcional)</label><input id="bl-notes" value="${esc(e.notes||'')}" placeholder="Observações..."></div>
         <div class="mf">
           <button class="btn btn-g" onclick="closeMC()">Cancelar</button>
@@ -7294,6 +7312,7 @@ function saveBacklog(id) {
     goalId: document.getElementById('bl-goal').value,
     amount: document.getElementById('bl-amount').value || 0,
     notes:  document.getElementById('bl-notes').value,
+    mins:   parseDur((document.getElementById('bl-mins')||{}).value),
   };
   if (!data.date || !data.goalId) { toast('⚠️ Preencha data e meta'); return; }
 
@@ -9619,7 +9638,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.16.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.17.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -11937,11 +11956,11 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
   // ---------- itens de lista ----------
   const taskIt = (k, t, today, actions) => `<div class="tl-it ${t.done?'is-done':''}">
       <button class="tl-chk ${t.done?'on':''}" onclick="dtToggle('${k}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button>
-      <div class="tl-it-main"><div class="tl-it-t">${esc(t.title||'Tarefa')}</div><div class="tl-it-s">Tarefa${k!==today?' · '+short(k):''}${(parseInt(t.xp)||0)>0?' · +'+parseInt(t.xp)+' XP':''}${t.goalId&&D_GOALS[t.goalId]?' · <span class="tl-tk-goal">🎯 '+esc(D_GOALS[t.goalId].name||'')+'</span>':''}</div></div>
+      <div class="tl-it-main"><div class="tl-it-t">${esc(t.title||'Tarefa')}</div><div class="tl-it-s">Tarefa${k!==today?' · '+short(k):''}${(parseInt(t.xp)||0)>0?' · +'+parseInt(t.xp)+' XP':''}${t.mins?' · ⏱ '+fmtDur(t.mins):''}${t.goalId&&D_GOALS[t.goalId]?' · <span class="tl-tk-goal">🎯 '+esc(D_GOALS[t.goalId].name||'')+'</span>':''}</div></div>
       ${actions||''}</div>`;
   const goalIt = (g, D, extra) => { const p = D.gPct(g); return `<div class="tl-it is-goal ${catSlug(g.category)}" onclick="achOpenGoal('${g.id}')">
       <span class="tl-ic">🎯</span>
-      <div class="tl-it-main"><div class="tl-it-t">${esc(g.name||'(sem nome)')}</div><div class="tl-it-s">${esc(g.category||'')} · prazo ${short(g.deadline)}${extra?' · '+extra:''}</div>
+      <div class="tl-it-main"><div class="tl-it-t">${esc(g.name||'(sem nome)')}</div><div class="tl-it-s">${esc(g.category||'')} · prazo ${short(g.deadline)}${goalMins(g.id)?' · ⏱ '+fmtDur(goalMins(g.id)):''}${extra?' · '+extra:''}</div>
         <div class="tl-prog"><span style="width:${p}%"></span></div></div>
       <span class="tl-pct">${p}%</span></div>`; };
   const evIt = (e) => `<div class="tl-it is-ev" onclick="openCalEvent('${e.date}','${e.id}')"><span class="tl-ic">📌</span><div class="tl-it-main"><div class="tl-it-t">${esc(e.title)}</div><div class="tl-it-s">Evento${e.note?' · '+esc(e.note).slice(0,60):''}</div></div></div>`;
@@ -13072,7 +13091,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       const bl = LS.backlog.get(); const i = bl.findIndex(e => e.fromTask === t.id);
       if (t.done && t.goalId){
         const prev = i >= 0 ? bl[i] : null;
-        const entry = { id: prev ? prev.id : uid(), date: dateKey, goalId: t.goalId, amount: Math.max(0, parseFloat(t.qty) || 1), notes: '✓ ' + (t.title || 'Tarefa'), fromTask: t.id };
+        const entry = { id: prev ? prev.id : uid(), date: dateKey, goalId: t.goalId, amount: Math.max(0, parseFloat(t.qty) || 1), mins: Math.max(0, +t.mins || 0), notes: '✓ ' + (t.title || 'Tarefa'), fromTask: t.id };
         if (prev) bl[i] = entry; else bl.push(entry);
       } else if (i >= 0) bl.splice(i, 1); else return;
       LS.backlog.set(bl);
@@ -13082,6 +13101,10 @@ body.is-mobile .ndt-add>.btn{width:100%}
   window.dtSetGoal = function(dateKey, id, goalId){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.goalId=goalId||''; if(!t.qty) t.qty=1; dtWrite(dateKey,arr); dtSyncBacklog(dateKey,t); dtRefresh(); };
   window.dtSetQty = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.qty=Math.max(0, parseFloat(String(val).replace(',','.'))||1); dtWrite(dateKey,arr); dtSyncBacklog(dateKey,t); dtRefresh(); };
   // Seletor de missão (vertentes como grupos; missões concluídas só aparecem se já estiverem ligadas)
+  window.dtSetMins = function(dateKey, id, val){ const arr=window.dtGet(dateKey).slice(); const t=arr.find(x=>x.id===id); if(!t) return; t.mins=parseDur(val); dtWrite(dateKey,arr); if(t.done) dtSyncBacklog(dateKey,t); dtRefresh(); };
+  window.dtTimeInput = function(dateKey, t){
+    return `<span class="tk-time ${t.mins?'on':''}" title="Tempo que levou (ex: 45min, 1h30, 1:15)"><span class="tk-time-ic">⏱</span><input value="${fmtDurIn(t.mins)}" placeholder="tempo" onchange="dtSetMins('${dateKey}','${t.id}',this.value)"></span>`;
+  };
   window.dtGoalPicker = function(dateKey, t){
     const goals = LS.goals.get();
     const opts = CATS.map(c => { const gs = goals.filter(g => g.category === c.key && (!isGoalDone(g) || g.id === t.goalId));
@@ -13845,7 +13868,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       <button class="ndt-subbtn" title="Micro-atividades" onclick="xpToggleExpand('${t.id}')">＋◦</button>
       <button class="ndt-del" title="Remover" onclick="dtDel('${key}','${t.id}')">✕</button>
     </div>
-    <div class="ndt-linkrow">${window.dtGoalPicker?dtGoalPicker(key,t):''}</div>`;
+    <div class="ndt-linkrow">${window.dtTimeInput?dtTimeInput(key,t):''}${window.dtGoalPicker?dtGoalPicker(key,t):''}</div>`;
     if(exp){
       row+=`<div class="ndt-subs">${subs.map(su=>subRow(key,t.id,su)).join('')}
         <div class="ndt-sub-add"><input class="ndt-sub-addinp" placeholder="+ micro-atividade (Enter)" onkeydown="if(event.key==='Enter'){dtSubAddInput('${key}','${t.id}',this)}"><button class="btn btn-g" onclick="dtSubAddInput('${key}','${t.id}',this.previousElementSibling)">＋</button></div>
@@ -13954,16 +13977,17 @@ body.is-mobile .ndt-add>.btn{width:100%}
     const t0 = d.toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long'}); const title = t0.charAt(0).toUpperCase()+t0.slice(1);
     const rel = key===today?'Hoje':key<today?'':'Planejamento';
     const xpDone = x.done.reduce((s,t)=>s+(parseInt(t.xp)||0),0), xpTot = x.tasks.reduce((s,t)=>s+(parseInt(t.xp)||0),0);
+    const dayMins = x.tasks.reduce((s,t)=>s+(+t.mins||0),0) + x.entries.filter(e=>!e.fromTask).reduce((s,e)=>s+(+e.mins||0),0);
     const weekKey = (typeof weekKeyOf==='function') ? weekKeyOf(key) : key;
     const weekTxt = (typeof wnGet==='function') ? wnGet(weekKey) : '';
     const doneList = [
-      ...x.done.filter(t=>!(t.goalId && x.entries.some(e=>e.fromTask===t.id))).map(t=>`<div class="reg-done-it"><span class="reg-done-ic">✓</span><span class="reg-done-t">${esct(t.title||'Tarefa')}</span>${(parseInt(t.xp)||0)>0?`<span class="reg-done-q">+${parseInt(t.xp)} XP</span>`:''}</div>`),
-      ...x.entries.map(e=>{ const g=goalMap[e.goalId]; return `<div class="reg-done-it is-entry" onclick="editBacklog('${e.id}')" title="Editar"><span class="reg-done-ic">◆</span><span class="reg-done-t">${g?esct(g.name||'(sem nome)'):'missão removida'}${e.notes?`<small>${esct(e.notes)}${e.fromTask?' · automático':''}</small>`:''}</span><span class="reg-done-q">${esct(String(e.amount))}</span></div>`; })
+      ...x.done.filter(t=>!(t.goalId && x.entries.some(e=>e.fromTask===t.id))).map(t=>`<div class="reg-done-it"><span class="reg-done-ic">✓</span><span class="reg-done-t">${esct(t.title||'Tarefa')}${t.mins?`<small>⏱ ${fmtDur(t.mins)}</small>`:''}</span>${(parseInt(t.xp)||0)>0?`<span class="reg-done-q">+${parseInt(t.xp)} XP</span>`:''}</div>`),
+      ...x.entries.map(e=>{ const g=goalMap[e.goalId]; return `<div class="reg-done-it is-entry" onclick="editBacklog('${e.id}')" title="Editar"><span class="reg-done-ic">◆</span><span class="reg-done-t">${g?esct(g.name||'(sem nome)'):'missão removida'}${(e.notes||e.mins)?`<small>${esct(e.notes||'')}${e.fromTask?' · automático':''}${e.mins?(e.notes?' · ':'')+'⏱ '+fmtDur(e.mins):''}</small>`:''}</span><span class="reg-done-q">${esct(String(e.amount))}</span></div>`; })
     ].join('') || `<div class="reg-empty">Nada feito ${key>today?'ainda':'neste dia'}.</div>`;
     return `<div class="reg-detail">
       <div class="reg-detail-hd">
         <div><div class="reg-detail-date">${title}</div>
-          <div class="reg-detail-sub">${rel?rel+' · ':''}${x.done.length}/${x.tasks.length} tarefas${xpTot?` · ${xpDone}/${xpTot} XP`:''}${x.entries.length?` · ${x.entries.length} ${x.entries.length===1?'registro':'registros'}`:''}</div></div>
+          <div class="reg-detail-sub">${rel?rel+' · ':''}${x.done.length}/${x.tasks.length} tarefas${xpTot?` · ${xpDone}/${xpTot} XP`:''}${x.entries.length?` · ${x.entries.length} ${x.entries.length===1?'registro':'registros'}`:''}${dayMins?` · ⏱ ${fmtDur(dayMins)}`:''}</div></div>
         <button class="reg-x" onclick="regSelect(null)" aria-label="Fechar">✕</button>
       </div>
       <div class="reg-detail-grid">
@@ -13995,11 +14019,12 @@ body.is-mobile .ndt-add>.btn{width:100%}
         <td><button class="ndt-check" onclick="dtToggle('${key}','${t.id}')" aria-label="Concluir">${t.done?'✓':''}</button></td>
         <td><input class="reg-plan-title" value="${esct(t.title)}" onchange="dtSetTitle('${key}','${t.id}',this.value)">${subs.length?`<span class="reg-plan-subs">◦ ${sd}/${subs.length}</span>`:''}</td>
         <td class="reg-plan-goal">${dtGoalPicker(key,t)}</td>
+        <td>${dtTimeInput(key,t)}</td>
         <td style="text-align:right"><input type="number" min="0" class="reg-plan-xp" value="${parseInt(t.xp)||0}" onchange="dtSetXP('${key}','${t.id}',this.value)"> <span class="reg-plan-xpu">XP</span></td>
         <td><span class="reg-st ${t.done?'ok':''}">${t.done?'Feito':'Pendente'}</span></td>
         <td class="bl-actions"><button class="bl-ic bl-ic-d" title="Remover" onclick="dtDel('${key}','${t.id}')">✕</button></td>
       </tr>`;
-    }).join('') || `<tr><td colspan="6" class="empty">Nada planejado para hoje. Adicione abaixo.</td></tr>`;
+    }).join('') || `<tr><td colspan="7" class="empty">Nada planejado para hoje. Adicione abaixo.</td></tr>`;
     const done = tasks.filter(t=>t.done).length;
     return { rows, sum: tasks.length ? `${done}/${tasks.length} feitas` : '', key };
   }
@@ -14543,8 +14568,8 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   #reg-day .ndt-xp-inp{width:40px !important;padding:4px 2px !important;font-size:12px !important}
   #reg-day .ndt-xp span,#reg-day .ndt-subbtn{display:none !important}
   #reg-day .ndt-title{font-size:13px !important;min-width:0 !important}
-  .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3),.reg-plan-tbl th:nth-child(5),.reg-plan-tbl td:nth-child(5),.reg-plan-xpu{display:none}
-  .reg-plan-tbl th:nth-child(4),.reg-plan-tbl td:nth-child(4){width:56px !important}
+  .reg-plan-tbl th:nth-child(3),.reg-plan-tbl td:nth-child(3),.reg-plan-tbl th:nth-child(5),.reg-plan-tbl td:nth-child(5),.reg-plan-tbl th:nth-child(6),.reg-plan-tbl td:nth-child(6),.reg-plan-xpu{display:none}
+  .reg-plan-tbl th:nth-child(4),.reg-plan-tbl td:nth-child(4){width:96px !important}
   .reg-plan-xp{width:44px !important}
   .reg-sec-hd{flex-wrap:wrap;row-gap:4px}
 }
@@ -14653,6 +14678,15 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   .ach-ch > .ach-br{padding:0 3px 20px}
   .ach-hd{padding:14px 12px}
 }
+/* Registro · tempo gasto */
+.tk-time{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02);margin-right:8px}
+.tk-time.on{border-style:solid;border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.08)}
+.tk-time-ic{font-size:12px;opacity:.55}.tk-time.on .tk-time-ic{opacity:1}
+.tk-time input{width:62px !important;background:transparent !important;border:none !important;box-shadow:none !important;padding:2px 0 !important;font-family:var(--font-mono) !important;font-size:12px !important;color:var(--gs-text-2) !important}
+.tk-time.on input{color:#7fe9ff !important;font-weight:600}
+.bl-time{font-family:var(--font-mono);font-size:12px;color:#7fe9ff;white-space:nowrap}
+.gcard-time{margin-top:8px;font-family:var(--font-mono);font-size:11px;color:#7fe9ff}
+.ndt-linkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 /* Registro · ligação tarefa → missão */
 .tk-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
 .tk-link.on{border-style:solid;border-color:rgba(255,179,71,.45);background:rgba(255,179,71,.08)}
@@ -14663,7 +14697,9 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
 .tk-qty{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:11px;color:#ffb347}
 .tk-qty input{width:42px !important;padding:2px 4px !important;font-size:11px !important;text-align:center;margin-left:2px}
 .ndt-linkrow{padding:0 0 4px 40px;margin-top:-2px}
-.reg-plan-goal{min-width:0}
+.reg-plan-goal{min-width:0;width:1%;white-space:nowrap}
+.reg-plan-tbl td:nth-child(2){min-width:200px}
+.reg-plan-goal .tk-link select{max-width:170px}
 /* Finanças · Planos (bens + viagens) */
 .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .pl-chips,.pl-adds{display:flex;gap:8px;flex-wrap:wrap}
