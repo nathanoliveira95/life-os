@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.10.0  ◉ ONLINE";
+  content:"v2.11.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -5318,7 +5318,6 @@ return new Promise(function(res,rej){
       <!-- 1 · Player HUD -->
       <div id="db-hud"></div>
       <!-- 2 · Objetivos (topo, carrossel) -->
-      <div id="db-objectives"></div>
       <!-- 3 · Goals (abaixo, carrossel) -->
       <div id="db-goals"></div>
       <!-- 5 · Heatmap de atividade diária -->
@@ -5335,7 +5334,7 @@ return new Promise(function(res,rej){
 
   <!-- GOALS -->
   <div class="page" id="page-goals">
-    <div class="ph"><h1>Metas</h1><p>Progresso calculado a partir do registro do dia</p></div>
+    <div class="ph"><h1>Metas</h1><p>Missões por vertente — conecte uma na outra para montar a escada</p></div>
     <div id="goals-cols" class="goal-cols"></div>
   </div>
 
@@ -5929,11 +5928,9 @@ const LS = {
     set(v) { localStorage.setItem('lo_game', JSON.stringify(v)); pushSupa('game', v); }
   },
   objectives:{
-    // 3 objetivos por categoria — { "Investment Banking": ["...","...","..."], ... }
-    get: () => {
-      try { return JSON.parse(localStorage.getItem('lo_objectives') || '{}'); }
-      catch(e) { return {}; }
-    },
+    // Objetivos foram aposentados (v2.11): agora só existem missões, encadeadas em escada.
+    // Os dados antigos continuam guardados em 'lo_objectives', mas o app não lê mais nada daqui.
+    get: () => ({}),
     set(v) { localStorage.setItem('lo_objectives', JSON.stringify(v)); pushSupa('objectives', v); }
   },
   dashPins:{
@@ -6693,58 +6690,45 @@ function updateGoalProgress(id) {
   if (txt) txt.textContent = `${done} / ${target} · ${pct}%`;
 }
 
+// ---- Escada de missões: cada missão pode vir "depois de" outra da mesma vertente (campo g.after) ----
+function goalAfterId(g){ return (g && g.after) ? String(g.after) : ''; }
+// Ordena uma lista mantendo cada missão logo abaixo da que vem antes dela
+function goalLadderOrder(list){
+  const ids = new Set(list.map(g => g.id)); const out = []; const seen = new Set();
+  const walk = g => { if (seen.has(g.id)) return; seen.add(g.id); out.push(g); list.filter(x => goalAfterId(x) === g.id).forEach(walk); };
+  list.filter(g => !ids.has(goalAfterId(g))).forEach(walk);
+  list.forEach(walk); // segurança: nada fica de fora
+  return out;
+}
+// Missões que podem ser a "anterior" de g: mesma vertente, sem ela mesma e sem as que vêm depois dela (evita ciclo)
+function goalAfterOptions(g){
+  const all = LS.goals.get().filter(x => x.category === g.category && x.id !== g.id);
+  const desc = new Set(); let front = [g.id];
+  while (front.length){ const nx = []; all.forEach(x => { if (front.includes(goalAfterId(x)) && !desc.has(x.id)){ desc.add(x.id); nx.push(x.id); } }); front = nx; }
+  return all.filter(x => !desc.has(x.id));
+}
+function linkGoalAfter(id, val){
+  upGoal(id, 'after', val || '');
+  if (typeof curPage !== 'undefined' && curPage === 'completed') renderCompleted(); else renderGoals();
+}
+
 // Renderiza as 4 colunas de metas ATIVAS (ainda não completadas)
 function renderGoals() {
   const goals = LS.goals.get().filter(g => !isGoalDone(g));
-  // Ordena: Tier 1 primeiro, depois Tier 2
+  // Ordena: Tier 1 primeiro, depois Tier 2 — e em seguida monta a escada (cada missão logo abaixo da anterior)
   goals.sort((a,b) => (a.priority||'Tier 2º').localeCompare(b.priority||'Tier 2º'));
 
-  const objs = LS.objectives.get();
-
   document.getElementById('goals-cols').innerHTML = CATS.map(cat => {
-    const colGoals = goals.filter(g => g.category === cat.key);
-    const catObjs = normalizeObjectives(objs[cat.key]);
-    const catKeyEsc = cat.key.replace(/'/g,"\\'");
-    const objBox = `
-      <div class="obj-box ${cat.slug}">
-        <div class="obj-box-hd">
-          <span class="obj-box-title">◆ Objetivos</span>
-        </div>
-        ${catObjs.map((o,i) => `
-          <div class="obj-row ${o.image?'has-img':''}">
-            <div class="gx-thumb ${cat.slug} ${o.image?'has-img':'is-empty'}" title="${o.image?'Trocar foto':'Adicionar foto'}"
-              onclick="pickObjPhoto('${catKeyEsc}',${i})">
-              ${o.image
-                ? `<img src="${o.image}" alt="" loading="lazy"><button class="gx-thumb-x" title="Remover foto" onclick="event.stopPropagation();clearObjPhoto('${catKeyEsc}',${i})">✕</button>`
-                : `<span class="obj-num">${i+1}</span>`}
-            </div>
-            <div class="obj-main">
-              <div class="obj-top"><input class="obj-inp" value="${esc(o.txt)}" placeholder="Objetivo ${i+1}…"
-                onchange="upObjective('${catKeyEsc}',${i},'txt',this.value)"><button class="obj-pin ${isObjPinned(cat.key,i)?'is-pinned':''}" title="Fixar no Hoje"
-              onclick="toggleObjPin('${catKeyEsc}',${i})">★</button></div>
-              <div class="obj-sub">
-                <input type="number" class="obj-prog" min="0" max="100" value="${o.progress||0}" title="Progresso %"
-                  onchange="upObjective('${catKeyEsc}',${i},'progress',this.value)"><span class="obj-prog-u">%</span>
-                <input type="date" class="obj-date" value="${esc(o.deadline||'')}" title="Prazo"
-                  onchange="upObjective('${catKeyEsc}',${i},'deadline',this.value)">
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </div>`;
+    const colGoals = goalLadderOrder(goals.filter(g => g.category === cat.key));
     return `
       <div class="goal-col ${cat.slug}">
         <div class="goal-col-hd">
           <span class="goal-col-title">${cat.key}</span>
           <span class="goal-col-cnt">${colGoals.length}</span>
         </div>
-        ${objBox}
-        <div class="goal-col-sep">
-          <span class="goal-col-sep-lbl">Missões</span>
-        </div>
         <div class="goal-missions ${cat.slug}">
           ${colGoals.map(g => gcard(g, cat.slug)).join('')}
-          <button class="gcard-add" onclick="addGoal('${cat.key}')">+ Adicionar meta</button>
+          <button class="gcard-add" onclick="addGoal('${cat.key}')">+ Adicionar missão</button>
         </div>
       </div>`;
   }).join('');
@@ -6979,11 +6963,10 @@ function gcard(g, slug, isCompleted) {
   const tierClass = (g.priority === 'Tier 1º') ? 'tier-1' : 'tier-2';
 
   const pinned = isGoalPinned(g.id);
-  // Vínculo missão → objetivo (objetivos da mesma categoria)
-  const _objs = (typeof LS!=='undefined' && LS.objectives) ? (LS.objectives.get()||{}) : {};
-  const _catObjs = normalizeObjectives(_objs[g.category]).map((o,idx)=>({idx,txt:(o.txt||'').trim()})).filter(o=>o.txt);
-  const _linkIdx = (g.objIdx!==''&&g.objIdx!=null&&!isNaN(parseInt(g.objIdx))) ? parseInt(g.objIdx) : -1;
-  const _linked = (_linkIdx>=0) ? _catObjs.find(o=>o.idx===_linkIdx) : null;
+  // Escada: missão anterior (mesma vertente)
+  const _afterOpts = goalAfterOptions(g);
+  const _afterId = goalAfterId(g);
+  const _linked = _afterId ? LS.goals.get().find(x => x.id === _afterId) : null;
   const _clip = (t,n)=> t.length>n ? t.slice(0,n)+'…' : t;
   return `
     <div class="gcard ${slug}">
@@ -6995,7 +6978,7 @@ function gcard(g, slug, isCompleted) {
       </div>
       <input id="gn-${g.id}" class="gcard-name" value="${esc(g.name)}" placeholder="Nome da meta"
         onchange="upGoal('${g.id}','name',this.value)">
-      ${_linked ? `<div class="gcard-objlink" title="Missão vinculada a este objetivo">◆ ${esc(_clip(_linked.txt,46))}</div>` : ''}
+      ${_linked ? `<div class="gcard-objlink" title="Esta missão vem depois de outra">↳ depois de: ${esc(_clip(_linked.name||'(sem nome)',40))}${isGoalDone(_linked)?' ✓':''}</div>` : ''}
 
       <div class="gx-img gx-banner ${slug} ${g.image?'has-img':'is-empty'}"
            onclick="${g.image?'':`pickGoalPhoto('${g.id}')`}" ${g.image?'':'title="Adicionar foto"'}>
@@ -7005,14 +6988,14 @@ function gcard(g, slug, isCompleted) {
       </div>
 
       <div class="gcard-row">
-        <label>Objetivo</label>
-        <select onchange="linkGoalObj('${g.id}',this.value)" title="Vincular esta missão a um objetivo da categoria ${esc(g.category||'')}">
-          <option value="">— nenhum —</option>
-          ${_catObjs.map(o=>`<option value="${o.idx}" ${_linkIdx===o.idx?'selected':''}>${esc(_clip(o.txt,38))}</option>`).join('')}
+        <label>Depois de</label>
+        <select onchange="linkGoalAfter('${g.id}',this.value)" title="Conecte com a missão que vem antes para montar a escada">
+          <option value="">— início da escada —</option>
+          ${_afterOpts.map(o=>`<option value="${o.id}" ${_afterId===o.id?'selected':''}>${esc(_clip(o.name||'(sem nome)',38))}${isGoalDone(o)?' ✓':''}</option>`).join('')}
         </select>
       </div>
       <div class="gcard-row">
-        <label>Meta</label>
+        <label>Alvo</label>
         <input type="number" min="0" step="any" value="${g.target||0}" placeholder="0"
           onchange="upGoal('${g.id}','target',this.value)">
       </div>
@@ -7023,7 +7006,7 @@ function gcard(g, slug, isCompleted) {
       <div class="gcard-row">
         <label>Status</label>
         <select onchange="upGoal('${g.id}','status',this.value)">
-          ${STATS.map(s => `<option value="${s}" ${g.status===s?'selected':''}>${s}</option>`).join('')}
+          ${STATS.map(s => `<option value="${s}" ${g.status===s?'selected':''}>${({'Not Started':'Não iniciada','In Progress':'Em andamento','Done':'Concluída'})[s]||s}</option>`).join('')}
         </select>
       </div>
       <div class="gcard-row">
@@ -7047,12 +7030,10 @@ function gcard(g, slug, isCompleted) {
    GOALS COMPLETADOS
    ========================================= */
 function renderCompleted() {
-  // Árvore de conquistas: Categoria → Objetivos → Missões (ligadas pelo objIdx).
-  // Concluído = brilhante; ainda não concluído = cinza. Mesmas regras de antes:
-  // missão concluída = isGoalDone(); objetivo concluído = progresso ≥ 100%.
+  // Árvore de conquistas: Vertente → missões em escada (cada uma ligada à anterior por g.after).
+  // Concluída = brilhante; ainda não concluída = cinza. Missão concluída = isGoalDone().
   const host = document.getElementById('completed-cols'); if (!host) return;
   const goalsAll = LS.goals.get();
-  const objsAll = LS.objectives.get() || {};
   const ICON = { 'Investment Banking':'💼', 'English':'🗣️', 'Oliver':'⚡', 'Side Quests':'🗺️' };
   const q = s => String(s).replace(/'/g, "\\'");
   let total = 0, done = 0;
@@ -7069,41 +7050,33 @@ function renderCompleted() {
     </div>`;
   const branch = (n, kids) => `<div class="ach-br ${n.done?'is-done':''}">${node(n)}${kids && kids.length ? `<div class="ach-ch">${kids.join('')}</div>` : ''}</div>`;
 
-  const misNode = (g) => {
+  const misBranch = (g, next) => {
     const target = parseFloat(g.target) || 0, d = goalDone(g.id);
     const pct = target > 0 ? Math.min(100, Math.round(d/target*100)) : 0;
     const isDone = isGoalDone(g);
     total++; if (isDone) done++;
     return branch({ kind:'mis', done:isDone, name:g.name||'(sem nome)', icon:'🎯', img:g.image, pct,
-      sub: g.deadline ? fmtD(g.deadline) : '', click:`achOpenGoal('${g.id}')` });
+      sub: g.deadline ? fmtD(g.deadline) : '', click:`achOpenGoal('${g.id}')` }, next);
   };
 
   const sections = CATS.map(cat => {
-    const objs = normalizeObjectives(objsAll[cat.key]);
     const catGoals = goalsAll.filter(g => g.category === cat.key);
-    const used = new Set();
-    let catTotal0 = total, catDone0 = done;
-    const objBranches = [];
-    objs.forEach((o, idx) => {
-      if (!o.txt || !o.txt.trim()) return;
-      const kids = catGoals.filter(g => parseInt(g.objIdx) === idx);
-      kids.forEach(g => used.add(g.id));
-      const kidHtml = kids.map(misNode);
-      const isDone = (parseInt(o.progress)||0) >= 100;
-      total++; if (isDone) done++;
-      objBranches.push(branch({ kind:'obj', done:isDone, name:o.txt, icon:'◆', img:o.image, pct:parseInt(o.progress)||0,
-        sub: o.deadline ? fmtD(o.deadline) : '', click:`achOpenObj('${q(cat.key)}',${idx})` }, kidHtml));
-    });
-    const loose = catGoals.filter(g => !used.has(g.id)).map(misNode);
-    const kids = objBranches.concat(loose);
-    if (!kids.length) return '';
+    if (!catGoals.length) return '';
+    const ids = new Set(catGoals.map(g => g.id)); const seen = new Set();
+    // cada missão leva junto as que vêm depois dela (escada)
+    const grow = g => { if (seen.has(g.id)) return ''; seen.add(g.id);
+      const next = catGoals.filter(x => goalAfterId(x) === g.id).map(grow).filter(Boolean);
+      return misBranch(g, next); };
+    const catTotal0 = total, catDone0 = done;
+    const kids = catGoals.filter(g => !ids.has(goalAfterId(g))).map(grow).filter(Boolean)
+      .concat(catGoals.filter(g => !seen.has(g.id)).map(grow).filter(Boolean));
     const cT = total - catTotal0, cD = done - catDone0;
     const root = branch({ kind:'root', done: cD>0, name:cat.key, icon:ICON[cat.key]||'◆', sub:`${cD}/${cT} conquistas`, click:`goto('goals')` }, kids);
     return `<section class="ach-cat ${cat.slug}"><div class="ach-scroll">${root}</div></section>`;
   }).join('');
 
   if (!sections) {
-    host.innerHTML = `<div class="ach-empty">Sua árvore aparece aqui. Crie objetivos e missões em <strong onclick="goto('goals')">Metas</strong> — o que você concluir acende. 🏆</div>`;
+    host.innerHTML = `<div class="ach-empty">Sua árvore aparece aqui. Crie missões em <strong onclick="goto('goals')">Metas</strong> e conecte uma na outra — o que você concluir acende. 🏆</div>`;
     return;
   }
   const pctAll = total ? Math.round(done/total*100) : 0;
@@ -7111,7 +7084,7 @@ function renderCompleted() {
     <div class="ach-board">
       <div class="ach-hd">
         <div class="ach-hd-l"><span class="ach-trophy">🏆</span><div><div class="ach-count"><b>${done}</b> de ${total} conquistas</div><div class="ach-bar"><span style="width:${pctAll}%"></span></div></div></div>
-        <div class="ach-legend"><span><i class="lg-on"></i>Concluída</span><span><i class="lg-off"></i>Em andamento</span><span><i class="lg-obj"></i>Objetivo</span></div>
+        <div class="ach-legend"><span><i class="lg-on"></i>Concluída</span><span><i class="lg-off"></i>Em andamento</span></div>
       </div>
       ${sections}
     </div>`;
@@ -9641,7 +9614,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.10.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.11.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -11853,8 +11826,7 @@ body.is-mobile .cal2-ev{font-size:9px;padding:1px 4px}
       <div class="cal2-grid">${cells}</div>
       <div class="cal2-legend">
         <span class="cal2-lg"><span class="cal2-dot cat-ev"></span> Seu evento</span>
-        <span class="cal2-lg">🎯 Prazo de meta</span>
-        <span class="cal2-lg">◆ Prazo de objetivo</span>
+        <span class="cal2-lg">🎯 Prazo de missão</span>
       </div>`;
   };
 })();
@@ -13093,7 +13065,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
     if(g.tier1) priorities.push(it(`Concentrar esforço nas ${g.tier1} meta(s) Tier 1.`, 'info'));
     if(hasHealth && cur.treino/days<0.6) priorities.push(it('Recuperar a consistência de treino (≥4/semana).', 'warn'));
     if(hasTasks && cur.taskRate<0.7) priorities.push(it('Fechar as tarefas do dia antes de adicionar novas.', 'warn'));
-    if(!priorities.length) priorities.push(it('Definir 1–3 objetivos claros para o próximo ciclo.', 'info'));
+    if(!priorities.length) priorities.push(it('Definir 1–3 missões claras para o próximo ciclo.', 'info'));
 
     // ---------- SITUATION ASSESSMENT (texto corrido, interpretando os dados) ----------
     const aParts=[];
@@ -13162,7 +13134,7 @@ body.is-mobile .ndt-add>.btn{width:100%}
       ? { ic:'🗓️', name:'Revisão semanal', cad:'Toda sexta-feira', st:weeklyStatus(),
           desc:'Treino, dieta, gastos, metas e tarefas da última semana.' }
       : { ic:'🏛️', name:'Revisão mensal', cad:'Todo dia 30', st:grandStatus(),
-          desc:'Visão do mês: metas, objetivos, saúde, finanças, execução e prioridades.' };
+          desc:'Visão do mês: missões, saúde, finanças, execução e prioridades.' };
     let st = meta.st.s;
     if(cnlProcessing===type) st='processing';
     if(cnlProcessing==='__fail_'+type) st='failed';
