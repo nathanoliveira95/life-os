@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.13.0  ◉ ONLINE";
+  content:"v2.14.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -4368,11 +4368,12 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   let sdCur='checkin';
   window.sdTab=function(tab){ sdCur=tab; sdSync(); };
   window.sdSync=function(){
-    const ids={checkin:'sd-checkin',progress:'sd-progress',workout:'sd-workout',diet:'sd-diet'};
+    if(sdCur==='workout'||sdCur==='diet') sdCur='plan'; // abas antigas → aba unificada
+    const ids={checkin:'sd-checkin',progress:'sd-progress',plan:'sd-plan'};
     if(!document.getElementById('sd-subtabs')) return;
     document.querySelectorAll('#sd-subtabs .sd-subtab').forEach(b=>b.classList.toggle('on', b.getAttribute('data-t')===sdCur));
     Object.keys(ids).forEach(k=>{ const el=document.getElementById(ids[k]); if(el) el.hidden = (k!==sdCur); });
-    try{ if(sdCur==='progress') renderProgressHistory(); else if(sdCur==='workout') renderWorkoutTab(); else if(sdCur==='diet') renderDietTab(); }catch(e){}
+    try{ if(sdCur==='progress') renderProgressHistory(); else if(sdCur==='plan'){ renderWorkoutTab(); renderDietTab(); } }catch(e){}
   };
 
   // ═══════════════ DASHBOARD (análise) ═══════════════
@@ -5412,8 +5413,7 @@ return new Promise(function(res,rej){
     <div class="sd-subtabs" id="sd-subtabs">
       <button class="sd-subtab on" data-t="checkin" onclick="sdTab('checkin')">📅 Check-in</button>
       <button class="sd-subtab" data-t="progress" onclick="sdTab('progress')">📸 Progresso</button>
-      <button class="sd-subtab" data-t="workout" onclick="sdTab('workout')">🏋️ Treino atual</button>
-      <button class="sd-subtab" data-t="diet" onclick="sdTab('diet')">🥗 Dieta atual</button>
+      <button class="sd-subtab" data-t="plan" onclick="sdTab('plan')">📋 Treino e dieta atuais</button>
     </div>
     <div id="sd-checkin">
     <div class="flex ai g8 mb24 period-nav" style="flex-wrap:wrap">
@@ -5452,8 +5452,10 @@ return new Promise(function(res,rej){
     </div>
     </div><!-- /#sd-checkin -->
     <div id="sd-progress" hidden></div>
-    <div id="sd-workout" hidden></div>
-    <div id="sd-diet" hidden></div>
+    <div id="sd-plan" class="sd-plan" hidden>
+      <div id="sd-workout"></div>
+      <div id="sd-diet"></div>
+    </div>
   </div>
 
   <!-- 100 TASKS -->
@@ -5550,7 +5552,7 @@ return new Promise(function(res,rej){
 
   <!-- ASSETS (Planning) — bens: carros, imóveis, etc. -->
   <div class="page" id="page-assets">
-    <div class="ph"><h1>Patrimônio</h1><p>Bens que você quer conquistar e quanto já guardou</p></div>
+    <div class="ph"><h1>Planos</h1><p>Bens e viagens — quanto custa e quanto você já tem</p></div>
     <div id="assets-root"></div>
   </div>
 
@@ -6055,7 +6057,7 @@ const NAV_AREAS = {
   metas:    [['goals','Em andamento'],['tasks100','Desafios'],['completed','Concluídas'],['council','Revisão']],
   agenda:   [['calendar','Agenda']],
   saude:    [['saude','Treino e Dieta'],['bodydash','Corpo']],
-  financas: [['controling','Gastos'],['portfolio','Carteira'],['investbl','Lançamentos'],['assets','Patrimônio'],['viagens','Viagens']],
+  financas: [['controling','Gastos'],['portfolio','Carteira'],['investbl','Lançamentos'],['assets','Planos']],
   xp:       [['xp','XP']]
 };
 const PAGE_AREA = {}; Object.keys(NAV_AREAS).forEach(a => NAV_AREAS[a].forEach(p => PAGE_AREA[p[0]] = a));
@@ -6104,6 +6106,7 @@ applyMobileMode();
 
 function goto(page) {
   if (page === 'notediario') page = 'backlog'; // Diário foi incorporado ao Registro
+  if (page === 'viagens') page = 'assets'; // Viagens agora fica dentro de Planos
   if (page === 'processos') page = 'dashboard'; // aba Trabalho removida (dados de entrevistas continuam guardados)
   // ---- Transição cinematográfica (apenas visual, sem alterar lógica) ----
   try{
@@ -9615,7 +9618,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.13.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.14.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
@@ -11230,6 +11233,57 @@ function renderAssets(){
       ? `<div class="vg-grid">${cards}</div>`
       : `<div class="vg-empty">Nenhum bem ainda. Clique em <strong style="color:var(--accent-l)">+ Novo bem</strong> para adicionar um carro, apartamento ou o que quiser conquistar.</div>`}`;
 }
+
+/* =====================================================================
+   PLANOS — Patrimônio (LS.dreams) e Viagens (LS.viagens) na mesma tela.
+   Os dados continuam em stores separados; só a apresentação é única.
+   ===================================================================== */
+let _planFilter = 'all';
+function setPlanFilter(f){ _planFilter = f; renderPlanos(); }
+function renderPlanos(){
+  const host = document.getElementById('assets-root');
+  if (!host) return;
+  const assets = LS.dreams.get(), trips = LS.viagens.get();
+  if (_assetSel){ const a = assets.find(x => x.id === _assetSel); if (a) return renderAssetDetail(host, a); _assetSel = null; }
+  if (_viagemSel){ const v = trips.find(x => x.id === _viagemSel); if (v) return renderViagemDetail(host, v); _viagemSel = null; }
+  const pct = (a,b) => b ? Math.min(100, Math.round(a/b*100)) : 0;
+  const assetCard = a => { const g=_assetGuardado(a), c=Number(a.custo)||0, p=pct(g,c);
+    return `<div class="vg-card" onclick="_viagemSel=null;openAsset('${a.id}')">
+      <div class="vg-card-img">${a.foto ? `<img src="${a.foto}" alt="">` : `<div class="vg-card-noimg">${esc(a.icon||'🏛️')}</div>`}
+        <span class="vg-kind">🏛️ Bem</span>${a.status ? `<span class="vg-badge">${esc(a.status)}</span>` : ''}</div>
+      <div class="vg-card-body">
+        <div class="vg-card-title">${esc(a.nome||'Bem sem nome')}</div>
+        <div class="vg-card-dest">🏷️ ${esc(a.tipo||'—')}</div>
+        <div class="vg-card-period">🎯 ${a.prazo?('Prazo: '+fmtD(a.prazo)):'Sem prazo'}</div>
+        <div class="vg-bar"><div class="vg-bar-fill" style="width:${p}%"></div></div>
+        <div class="vg-card-foot"><span>${_money(g)}</span><span class="vg-card-orc">/ ${_money(c)}</span></div>
+      </div></div>`; };
+  const tripCard = v => { const g=(v.gastos||[]).reduce((s,x)=>s+(Number(x.valor)||0),0), o=Number(v.orcamento)||0, p=pct(g,o);
+    const period = (v.dataIni||v.dataFim) ? `${v.dataIni?fmtD(v.dataIni):'—'} → ${v.dataFim?fmtD(v.dataFim):'—'}` : 'Sem datas';
+    return `<div class="vg-card" onclick="_assetSel=null;openViagem('${v.id}')">
+      <div class="vg-card-img">${v.foto ? `<img src="${v.foto}" alt="">` : `<div class="vg-card-noimg">✈️</div>`}
+        <span class="vg-kind">✈️ Viagem</span>${v.status ? `<span class="vg-badge">${esc(v.status)}</span>` : ''}</div>
+      <div class="vg-card-body">
+        <div class="vg-card-title">${esc(v.nome||'Viagem sem nome')}</div>
+        <div class="vg-card-dest">📍 ${esc(v.destino||'—')}</div>
+        <div class="vg-card-period">🗓 ${period}</div>
+        <div class="vg-bar"><div class="vg-bar-fill ${g>o&&o>0?'over':''}" style="width:${p}%"></div></div>
+        <div class="vg-card-foot"><span>${_money(g)}</span><span class="vg-card-orc">/ ${_money(o)}</span></div>
+      </div></div>`; };
+  const showA = _planFilter !== 'trips', showT = _planFilter !== 'assets';
+  const cards = (showA ? assets.map(assetCard) : []).concat(showT ? trips.map(tripCard) : []).join('');
+  const chip = (k,l,n) => `<button class="pl-chip ${_planFilter===k?'on':''}" onclick="setPlanFilter('${k}')">${l} <small>${n}</small></button>`;
+  host.innerHTML = `
+    <div class="pl-bar">
+      <div class="pl-chips">${chip('all','Todos',assets.length+trips.length)}${chip('assets','🏛️ Bens',assets.length)}${chip('trips','✈️ Viagens',trips.length)}</div>
+      <div class="pl-adds"><button class="btn btn-p" onclick="_viagemSel=null;addAsset()">+ Novo bem</button><button class="btn btn-p" onclick="_assetSel=null;addViagem()">+ Nova viagem</button></div>
+    </div>
+    ${cards ? `<div class="vg-grid">${cards}</div>`
+      : `<div class="vg-empty">Nada aqui ainda. Adicione um <strong style="color:var(--accent-l)">bem</strong> (carro, apartamento…) ou uma <strong style="color:var(--accent-l)">viagem</strong>.</div>`}`;
+}
+// as duas telas antigas passam a desenhar a tela única
+renderAssets = renderPlanos;
+renderViagens = renderPlanos;
 
 function renderAssetDetail(host, a){
   const guard = _assetGuardado(a), custo = Number(a.custo)||0;
@@ -14267,6 +14321,21 @@ body.is-mobile .dhud-lvlseg{grid-column:1/-1;min-width:0}
   .ach-name{font-size:11.5px}
   .ach-ch > .ach-br{padding:0 3px 20px}
   .ach-hd{padding:14px 12px}
+}
+/* Finanças · Planos (bens + viagens) */
+.pl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pl-chips,.pl-adds{display:flex;gap:8px;flex-wrap:wrap}
+.pl-chip{font:inherit;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;border:1px solid var(--gs-border);background:rgba(26,10,44,.8);color:var(--gs-text-2);cursor:pointer;transition:all .14s}
+.pl-chip small{font-family:var(--font-mono);font-size:10.5px;color:var(--gs-text-3);margin-left:4px}
+.pl-chip:hover{border-color:rgba(255,63,210,.45)}
+.pl-chip.on{background:linear-gradient(90deg,rgba(255,63,210,.22),rgba(255,179,71,.16));border-color:rgba(255,63,210,.6);color:#fff}
+.pl-chip.on small{color:#ffb347}
+.vg-kind{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:20px;background:rgba(10,3,18,.7);color:#fff;border:1px solid rgba(255,255,255,.12)}
+/* Saúde · treino e dieta atuais na mesma aba */
+.sd-plan{display:flex;flex-direction:column;gap:22px}
+@media(min-width:1200px){
+  .sd-plan:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .sd-plan:has(.pm-f){grid-template-columns:1fr}
 }
 /* Gastos · limite do mês alinhado em uma linha */
 .ctrl-limit-row{display:flex;align-items:center;gap:12px;margin-left:auto}
