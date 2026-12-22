@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.19.0  ◉ ONLINE";
+  content:"v2.20.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -3643,8 +3643,11 @@ mark.mk-ov{background:rgba(255,179,71,.22);color:#ffd9a1;border-radius:4px;paddi
 .bk-lv,.bk-topic,.bk-time{font-family:var(--font-mono,monospace);font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.12);color:var(--gs-text-2,#b9a6cf)}
 .bk-lv{border-color:rgba(255,179,71,.45);color:#ffb347}
 .bk-time{margin-left:auto}
+.bk-code{font-family:var(--font-mono,monospace);font-size:10.5px;color:var(--gs-text-3,#8d76a8)}
+.bk-find{display:flex;gap:8px;margin:-4px 0 16px}.bk-find .tf-in{flex:1;max-width:420px}
 .bk-sub{font-family:inherit;font-size:12px;font-weight:400;color:var(--gs-text-3,#8d76a8)}
 .tf-passage.long{max-height:340px;overflow-y:auto}
+@media(max-width:600px){ .tf-passage.long{max-height:58vh} }
 .tf-dot.done{background:#ffb347}
 .tf-prog{flex:1;min-width:80px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .tf-prog span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347)}
@@ -3993,6 +3996,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
     mutate(d => { if (!d.vocab.some(v => v.word.toLowerCase() === e.word.toLowerCase())) d.vocab.unshift({ id: uid(), word: e.word, meaning: e.options[e.answer], example: e.passage || '', learned: false, created: today() }); });
     try { toast('🗂 Palavra salva no vocabulário'); } catch(x){} };
 
+  function markWord(html, w){ if (!w) return html; const st = String(w).replace(/[^a-z]/gi, '').replace(/e$/i, ''); return st ? html.replace(new RegExp('\\b(' + st + '[a-z]*)', 'i'), '<mark>$1</mark>') : html; }
   // Frase do áudio que contém a resposta (maior sobreposição de palavras com a opção correta)
   function hlTranscript(tr, opt){
     const sents = String(tr||'').match(/[^.!?]+[.!?]*/g) || [String(tr||'')];
@@ -4009,14 +4013,17 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
     const e = exById('speaking', ses.exId); if (!e) return; if (timer){ clearInterval(timer); timer = null; }
     ses.phase = 'speaking'; rec = { chunks: [], url: null, transcript: '', interim: '', started: Date.now(), secs: 0, mic: false, sr: null, mr: null, stream: null };
     render();
+    const R = rec;
     try {
       if (navigator.mediaDevices && window.MediaRecorder){
-        rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        rec.mr = new MediaRecorder(rec.stream); rec.mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
-        rec.mr.onstop = () => { try { rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' })); } catch(x){} if (ses && ses.phase === 'review') render(); };
-        rec.mr.start(); rec.mic = true;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (rec !== R){ stream.getTracks().forEach(t => t.stop()); return; } // saiu antes de o microfone abrir
+        R.stream = stream; R.mr = new MediaRecorder(stream); R.mr.ondataavailable = ev => { if (ev.data && ev.data.size) R.chunks.push(ev.data); };
+        R.mr.onstop = () => { try { R.url = URL.createObjectURL(new Blob(R.chunks, { type: R.mr.mimeType || 'audio/webm' })); } catch(x){} if (ses && ses.phase === 'review' && rec === R) render(); };
+        R.mr.start(); R.mic = true;
       }
-    } catch(err){ rec.mic = false; }
+    } catch(err){ R.mic = false; }
+    if (rec !== R) return;
     try {
       if (SR){ const r = new SR(); r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
         r.onresult = ev => { let fin = '', mid = ''; for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else mid += t; } rec.transcript = fin; rec.interim = mid;
@@ -4178,6 +4185,14 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
     else { const all = idsOf(code); const fresh = shuffle(all.filter(id => !st[id])); const wrong = shuffle(all.filter(id => st[id] === 'wrong')); ids = fresh.concat(wrong, shuffle(all.filter(id => st[id] && st[id] !== 'wrong'))).slice(0, m.per || 1); }
     startBank(`${m.ico} ${m.pt}`, ids, { code });
   };
+  window.tfOpenItem = function(raw){
+    if (!BANK){ loadBank(); try { toast('Carregando o banco de exercícios…'); } catch(e){} return; }
+    const id = String(raw||'').trim().toUpperCase(); const it = BANK_BY.get(id);
+    if (!it){ try { toast('Código não encontrado — ex.: RA01-1, LC03-2, WB015'); } catch(e){} return; }
+    const grp = it.group_size > 1 ? BANK.items.filter(x => x.group_id === it.group_id).sort((a,b) => a.position - b.position) : [it];
+    const ids = grp.map(x => x.id); const m = TASK_META[codeOf(it)];
+    startBank(`${m.ico} ${m.pt} · ${it.group_id}`, ids, { code: codeOf(it), i: ids.indexOf(id) });
+  };
   window.tfMix = function(i){ if (!BANK) return; const s = BANK.sets[i]; startBank(`🧪 Treino misto ${String(i+1).padStart(2,'0')}`, s.items.slice(), { mix: i }); };
   window.tfReview = function(sec){
     const d = get(); const st = d.ex[sec] || {};
@@ -4258,13 +4273,16 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
 
   // ---------- fala (repetir e entrevista) ----------
   function recStart(secs, done){
-    rec = { chunks: [], url: null, transcript: '', interim: '', started: Date.now(), secs: 0, mic: false };
+    const R = rec = { chunks: [], url: null, transcript: '', interim: '', started: Date.now(), secs: 0, mic: false };
     (async () => {
-      try { if (navigator.mediaDevices && window.MediaRecorder){ rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); rec.mr = new MediaRecorder(rec.stream);
-        rec.mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
-        rec.mr.onstop = () => { try { rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' })); const el = document.getElementById('bk-rec-audio'); if (el) el.src = rec.url; } catch(x){} };
-        rec.mr.start(); rec.mic = true; } } catch(err){ rec.mic = false; }
-      const m = document.getElementById('tf-mic'); if (m) m.textContent = rec.mic ? '● gravando' : 'sem microfone — fale assim mesmo';
+      try { if (navigator.mediaDevices && window.MediaRecorder){ const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (rec !== R){ stream.getTracks().forEach(t => t.stop()); return; } // saiu antes de o microfone abrir
+        R.stream = stream; R.mr = new MediaRecorder(stream);
+        R.mr.ondataavailable = ev => { if (ev.data && ev.data.size) R.chunks.push(ev.data); };
+        R.mr.onstop = () => { try { R.url = URL.createObjectURL(new Blob(R.chunks, { type: R.mr.mimeType || 'audio/webm' })); const el = document.getElementById('bk-rec-audio'); if (el && rec === R) el.src = R.url; } catch(x){} };
+        R.mr.start(); R.mic = true; } } catch(err){ R.mic = false; }
+      if (rec !== R) return;
+      const m = document.getElementById('tf-mic'); if (m) m.textContent = R.mic ? '● gravando' : 'sem microfone — fale assim mesmo';
     })();
     try { if (SR){ const r = new SR(); r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
       r.onresult = ev => { let fin = '', mid = ''; for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else mid += t; } rec.transcript = fin; rec.interim = mid; const el = document.getElementById('tf-live'); if (el) el.textContent = (fin + mid).trim() || '…'; };
@@ -4308,7 +4326,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
     const sec = secOfItem(it), s = skOf(sec), st = cur(), code = codeOf(it), meta = TASK_META[code] || { pt: it.task, ico: s.ico };
     const dots = n <= 24 ? ses.queue.map((id, i) => { const r = ses.res.find(x => x.id === id); return `<span class="tf-dot ${r ? (r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'done') : i === ses.i ? 'cur' : ''}"></span>`; }).join('') : `<span class="tf-prog"><span style="width:${ses.i/n*100}%"></span></span>`;
     const top = `<div class="tf-sbar" style="--sc:${s.color}"><button class="tf-back" onclick="tfQuit()">✕ Sair</button><span class="tf-sbar-t">${esc(ses.title)}</span><span class="tf-dots">${dots}</span><span class="tf-sbar-n">${ses.i+1}/${n}</span></div>`;
-    const head = `<div class="bk-hd"><span class="bk-task" style="color:${s.color}">${meta.ico} ${esc(meta.pt)}</span>${it.level ? `<span class="bk-lv">${it.level}</span>` : ''}${it.topic ? `<span class="bk-topic">${esc(it.topic)}</span>` : ''}${it.group_size > 1 ? `<span class="bk-topic">questão ${it.position} de ${it.group_size}</span>` : ''}${it.seconds ? `<span class="bk-time">⏱ ${it.seconds >= 60 ? Math.round(it.seconds/60)+' min' : it.seconds+'s'}</span>` : ''}</div>`;
+    const head = `<div class="bk-hd"><span class="bk-task" style="color:${s.color}">${meta.ico} ${esc(meta.pt)}</span>${it.level ? `<span class="bk-lv">${it.level}</span>` : ''}${it.topic ? `<span class="bk-topic">${esc(it.topic)}</span>` : ''}${it.group_size > 1 ? `<span class="bk-topic">questão ${it.position} de ${it.group_size}</span>` : ''}${BANK_BY && BANK_BY.has(it.id) ? `<span class="bk-code">${esc(it.id)}</span>` : ''}${it.seconds ? `<span class="bk-time">⏱ ${it.seconds >= 60 ? Math.round(it.seconds/60)+' min' : it.seconds+'s'}</span>` : ''}</div>`;
     const audio = (it.audio || it.tts) ? `<div class="tf-audio"><button class="tf-play" onclick="bkPlay()" aria-label="Ouvir">▶</button><div><b>${it.kind==='repeat'?'Ouça a frase':it.kind==='interview'?'Ouça a pergunta':'Ouça o áudio'}</b><span>${it.tts ? 'voz do navegador' : (it.duration_ms ? Math.round(it.duration_ms/1000)+'s' : '')}${st.done ? '' : it.kind === 'choice' ? ' · a transcrição aparece depois de responder' : ''}</span></div>${it.audio ? `<audio id="bk-audio" preload="auto" src="${AUDIO_BASE}${esc(it.audio)}"></audio>` : ''}<button class="tf-btn ghost sm" onclick="bkPlay()">↻ Ouvir de novo</button></div>` : '';
     let body = '';
     if (it.kind === 'choice') body = bkChoice(it, st, s, audio, d);
@@ -4322,7 +4340,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   function bkChoice(it, st, s, audio, d){
     const rv = !!st.done, ok = rv && st.sel === it.solution.index;
     let stim = '';
-    if (it.text){ let t = esc(it.text); if (it.word) t = t.replace(new RegExp('\\b(' + it.word + ')\\b','i'), '<mark>$1</mark>'); stim = `<div class="tf-passage ${it.text.length > 600 ? 'long' : ''}">${t.replace(/\n/g,'<br>')}</div>`; }
+    if (it.text){ let t = esc(it.text); if (it.word) t = markWord(t, it.word); stim = `<div class="tf-passage ${it.text.length > 600 ? 'long' : ''}">${t.replace(/\n/g,'<br>')}</div>`; }
     else stim = audio;
     const opts = it.options.map((o,i) => { let c = 'tf-opt'; if (rv){ if (i === it.solution.index) c += ' ok'; else if (i === st.sel) c += ' bad'; else c += ' dim'; } return `<button class="${c}" ${rv?'disabled':''} onclick="bkPick(${i})"><span class="tf-opt-k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`; }).join('');
     let fb = '';
@@ -4433,6 +4451,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
         <div class="bk-row legacy"><span class="bk-row-ic">${L[0]}</span><div class="bk-row-m"><b>${L[1]}</b><small>${L[2]}</small></div><div class="bk-row-s"></div><button class="tf-btn ghost sm" onclick="${L[3]}">Treinar</button></div>
       </section>`; };
     return head('Treinar', BANK ? `${BANK.item_count} exercícios no formato TOEFL iBT 2026 + o banco anterior. Cada resposta gera feedback e alimenta seu Desempenho.` : 'Escolha a tarefa. Cada resposta gera feedback e alimenta seu Desempenho.')
+      + (BANK ? `<form class="bk-find" onsubmit="event.preventDefault();tfOpenItem(this.code.value)"><input class="tf-in" name="code" placeholder="Ir para o exercício pelo código (ex.: RA01-1)" autocomplete="off" autocapitalize="characters"><button class="tf-btn ghost sm">Abrir</button></form>` : '')
       + (BANK ? `<section class="tf-card"><div class="tf-card-t">🧪 Treinos mistos <small>48 exercícios das 4 seções, como uma prova curta</small></div><div class="bk-mixes">${mixes}</div></section>` : '')
       + `<div class="tf-tgrid">${SK.map(card).join('')}</div>`;
   }
@@ -4543,7 +4562,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
     const opts = e.options.map((o,i) => { let c = 'tf-opt'; if (rv){ if (i === e.answer) c += ' ok'; else if (i === ses.sel) c += ' bad'; else c += ' dim'; }
       return `<button class="${c}" ${rv?'disabled':''} onclick="tfPick(${i})"><span class="tf-opt-k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`; }).join('');
     let stim = '';
-    if (ses.cat === 'reading'){ const p = esc(e.passage); stim = `<div class="tf-passage">${e.word ? p.replace(new RegExp('\\b(' + e.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')\\b','i'), '<mark>$1</mark>') : p}</div>`; }
+    if (ses.cat === 'reading'){ const p = esc(e.passage); stim = `<div class="tf-passage">${markWord(p, e.word)}</div>`; }
     else stim = `<div class="tf-audio"><button class="tf-play" onclick="tfListen()">▶</button><div><b>Ouça o trecho</b><span>${rv ? 'transcrição abaixo' : 'pode repetir quantas vezes quiser — o texto aparece depois de responder'}</span></div><button class="tf-btn ghost sm" onclick="tfListen()">↻ Repetir</button></div>`;
     let fb = '';
     if (rv){
@@ -4576,7 +4595,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
       </section>
       ${wrong.length ? `<section class="tf-card"><div class="tf-card-t" style="justify-content:space-between"><span>Para revisar <small>${wrong.length}</small></span>${ses.cat === 'reading' ? `<button class="tf-btn ghost sm" onclick="tfSaveWrongWords()">🗂 Salvar estas palavras no vocabulário</button>` : ''}</div>${wrong.map(e => `<div class="tf-rv">
         <div class="tf-rv-q">${esc(e.question)}</div>
-        ${ses.cat === 'reading' ? `<div class="tf-rv-p">${e.word ? esc(e.passage).replace(new RegExp('\\b(' + e.word + ')\\b','i'), '<mark>$1</mark>') : esc(e.passage)}</div>` : `<div class="tf-rv-p">${hlTranscript(e.transcript, e.options[e.answer])}</div>`}
+        ${ses.cat === 'reading' ? `<div class="tf-rv-p">${markWord(esc(e.passage), e.word)}</div>` : `<div class="tf-rv-p">${hlTranscript(e.transcript, e.options[e.answer])}</div>`}
         <div class="tf-rv-a">✓ ${esc(e.options[e.answer])}</div></div>`).join('')}</section>` : ''}`;
   }
 
@@ -10447,7 +10466,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.19.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.20.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
