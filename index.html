@@ -993,7 +993,7 @@ body::after{
   position:relative;
 }
 .sb-logo::after{
-  content:"v2.18.0  ◉ ONLINE";
+  content:"v2.19.0  ◉ ONLINE";
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   color:var(--text3);letter-spacing:.15em;text-transform:uppercase;
 }
@@ -3637,6 +3637,85 @@ mark.mk-ov{background:rgba(255,179,71,.22);color:#ffd9a1;border-radius:4px;paddi
   .tf-dots{display:none}
   .tf-brand-n{font-size:17px}
 }
+/* ░▒▓ TOEFL · banco 2026 (player por tipo de tarefa) ▓▒░ */
+.bk-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bk-task{font-family:var(--font-hud,monospace);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.bk-lv,.bk-topic,.bk-time{font-family:var(--font-mono,monospace);font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.12);color:var(--gs-text-2,#b9a6cf)}
+.bk-lv{border-color:rgba(255,179,71,.45);color:#ffb347}
+.bk-time{margin-left:auto}
+.bk-sub{font-family:inherit;font-size:12px;font-weight:400;color:var(--gs-text-3,#8d76a8)}
+.tf-passage.long{max-height:340px;overflow-y:auto}
+.tf-dot.done{background:#ffb347}
+.tf-prog{flex:1;min-width:80px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.tf-prog span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347)}
+/* lacunas */
+.cz-text{line-height:2.3}
+.cz-in{display:inline-block;margin:0 1px;padding:1px 4px;border:none;border-bottom:2px solid #ff8ae2;border-radius:4px 4px 0 0;background:rgba(255,63,210,.12);color:#fff;font:inherit;font-family:var(--font-mono,monospace);font-size:15px;text-align:left;outline:none}
+.cz-in:focus{background:rgba(255,63,210,.25);border-bottom-color:#ffb347}
+body.is-mobile .cz-in{min-height:0;height:auto;padding:0 3px;line-height:1.4}
+body.is-mobile .cz-text{line-height:2.1}
+.cz{padding:0 2px;border-radius:4px;font-family:var(--font-mono,monospace)}
+.cz.ok b{color:#1fe0b0}
+.cz.bad{background:rgba(255,92,122,.12)}.cz.bad s{color:#ff8fa3;margin-right:4px}.cz.bad b{color:#ffd9a1}
+/* montar a frase */
+.bk-ctx{font-size:14px;color:var(--gs-text-2,#d6c6ea);padding:10px 14px;border-radius:10px;background:rgba(10,3,18,.55);border-left:3px solid var(--sc,#1fe0b0);margin-bottom:12px}
+.bk-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:58px;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.18);background:#0f0519;margin-bottom:12px;font-size:15px}
+.bk-line.ok{border:1px solid #1fe0b0}.bk-line.bad{border:1px solid #ff5c7a}
+.bk-fix{color:#fff;font-weight:600}
+.bk-ph{font-size:12.5px;color:var(--gs-text-3,#8d76a8)}
+.bk-pool{display:flex;flex-wrap:wrap;gap:8px}
+.bk-chip{font:inherit;font-size:14px;padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transition:transform .1s,border-color .12s}
+.bk-chip:hover{border-color:var(--sc,#1fe0b0);transform:translateY(-1px)}
+.bk-chip.on{background:color-mix(in srgb,var(--sc,#1fe0b0) 22%,transparent);border-color:color-mix(in srgb,var(--sc,#1fe0b0) 70%,transparent)}
+.tf-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+/* escrita */
+.bk-mail{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.bk-mail div{padding:9px 12px;border-radius:10px;background:rgba(10,3,18,.55);border:1px solid rgba(255,255,255,.06)}
+.bk-mail span{display:block;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gs-text-3,#8d76a8)}
+.bk-mail b{font-size:14px}
+.bk-req{margin:0 0 14px;padding:0 0 0 20px;font-size:13.5px;line-height:1.7;color:var(--gs-text-2,#d6c6ea)}
+.bk-prof,.bk-model,.bk-mine{padding:12px 14px;border-radius:12px;background:rgba(10,3,18,.55);border:1px solid rgba(255,255,255,.06);margin-bottom:10px}
+.bk-prof p,.bk-model p,.bk-mine p{margin:6px 0 0;font-size:14px;line-height:1.65;color:var(--gs-text-2,#d6c6ea)}
+.bk-model{border-color:rgba(31,224,176,.35);background:rgba(31,224,176,.06);margin-top:14px}
+.bk-post{font-size:13.5px;line-height:1.6;padding:10px 14px;margin:0 0 8px 18px;border-radius:10px;border-left:3px solid rgba(168,121,255,.6);background:rgba(168,121,255,.08);color:var(--gs-text-2,#d6c6ea)}
+.bk-self{display:flex;flex-direction:column;gap:6px}
+.bk-tick{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:13px;color:var(--gs-text-2,#d6c6ea);padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(10,3,18,.5);cursor:pointer}
+.bk-tick span{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#06281f}
+.bk-tick.on{border-color:rgba(31,224,176,.45);color:#fff}.bk-tick.on span{background:#1fe0b0;border-color:#1fe0b0}
+.bk-tick:disabled{cursor:default}
+/* fala */
+.bk-rep{font-size:17px;line-height:1.7;margin:4px 0}
+.w-ok{color:#1fe0b0}.w-miss{color:#ff8fa3;text-decoration:underline wavy rgba(255,92,122,.6)}
+/* lista de tarefas */
+.bk-mixes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.bk-mix{font:inherit;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--gs-border,#2a1642);background:rgba(10,3,18,.55);color:#fff;cursor:pointer;transition:border-color .15s,transform .15s}
+.bk-mix:hover{border-color:rgba(255,63,210,.55);transform:translateY(-2px)}
+.bk-mix b{font-family:var(--font-mono,monospace);font-size:16px}
+.bk-mix small{font-family:var(--font-mono,monospace);font-size:10px;color:var(--gs-text-3,#8d76a8)}
+.bk-mix.full{border-color:rgba(31,224,176,.45)}
+.bk-mix-bar{width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bk-mix-bar span{display:block;height:100%;background:linear-gradient(90deg,#ff3fd2,#ffb347)}
+.bk-sec .tf-tc-hd{margin-bottom:10px}
+.bk-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06)}
+.bk-row-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;background:color-mix(in srgb,var(--sc) 14%,#120625)}
+.bk-row-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bk-row-m b{font-size:13.5px}
+.bk-row-m small{font-family:var(--font-mono,monospace);font-size:10px;color:var(--gs-text-3,#8d76a8)}
+.bk-row-bar{height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px;max-width:200px}
+.bk-row-bar span{display:block;height:100%;background:var(--sc)}
+.bk-row-s{flex:none;text-align:right;min-width:86px}
+.bk-row-s b{display:block;font-family:var(--font-mono,monospace);font-size:13px}
+.bk-row-s small{font-size:10.5px;color:var(--gs-text-3,#8d76a8)}
+.bk-row.legacy{opacity:.85}
+.bk-kind{font-family:var(--font-mono,monospace);font-size:10px;font-weight:700;color:#1fe0b0}
+@media(max-width:900px){ .bk-mixes{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media(max-width:600px){
+  .bk-mixes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bk-row{flex-wrap:wrap}.bk-row-s{min-width:0;text-align:left}
+  .bk-mail{grid-template-columns:1fr}
+  .bk-post{margin-left:0}
+  .bk-time{margin-left:0}
+}
 </style>
 <div id="module-toefl">
   <div class="tf-shell">
@@ -3741,8 +3820,13 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   function skill(d, c){
     let est = null, basis = '', n = 0;
     if (c === 'reading' || c === 'listening'){ const s = mcq(d, c); n = s.n; if (s.n >= 5){ est = Math.round(s.acc * 30); basis = `${s.n} questões`; } }
-    else if (c === 'speaking'){ n = d.speak.length; const a = avg(d.speak.slice(0,5).map(x => x.score30)); if (a != null){ est = Math.round(a); basis = `${Math.min(5,n)} ${n===1?'resposta':'respostas'}`; } }
-    else { n = d.essays.length; const a = avg(d.essays.slice(0,5).map(x => x.score30)); if (a != null){ est = Math.round(a); basis = `${Math.min(5,n)} ${n===1?'redação':'redações'}`; } }
+    else {
+      const prod = c === 'speaking' ? d.speak : d.essays; const a = avg(prod.slice(0,5).map(x => x.score30)); const m = mcq(d, c);
+      const parts = []; const bits = [];
+      if (a != null){ parts.push(a); bits.push(`${Math.min(5,prod.length)} ${c==='speaking'?(prod.length===1?'resposta':'respostas'):(prod.length===1?'redação':'redações')}`); }
+      if (m.n >= 5){ parts.push(m.acc * 30); bits.push(`${m.n} ${c==='speaking'?'frases repetidas':'frases montadas'}`); }
+      n = prod.length + m.n; if (parts.length){ est = Math.round(avg(parts)); basis = bits.join(' + '); }
+    }
     const sim = lastSim(d, c);
     return { est, sim, cur: sim ? sim.score : est, n, basis, src: sim ? 'simulado' : (est != null ? 'treino' : null) };
   }
@@ -3750,6 +3834,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   function windowVal(d, c, a, b){
     if (c === 'reading' || c === 'listening'){ const at = d.att.filter(x => x.c === c && x.ok != null && x.t >= a && x.t < b); return at.length >= 3 ? at.filter(x => x.ok).length / at.length : null; }
     const arr = (c === 'speaking' ? d.speak : d.essays).filter(x => x.date >= a && x.date < b).map(x => x.score30/30);
+    const at = d.att.filter(x => x.c === c && x.ok != null && x.t >= a && x.t < b); if (at.length >= 3) arr.push(at.filter(x => x.ok).length / at.length);
     return arr.length ? avg(arr) : null;
   }
   function weeks(n){ const out = []; const t = new Date(); t.setHours(12,0,0,0); const dow = (t.getDay()+6)%7; const mon = new Date(t); mon.setDate(t.getDate()-dow);
@@ -3782,12 +3867,12 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
           text = l.wpm ? `Último ritmo: ${l.wpm} palavras/min${l.wpm < 110 ? ' (o ideal é 110–150)' : ''}` : 'Última resposta sem transcrição';
           if (l.fillers > 3) text += ` · ${l.fillers} vícios de fala ("um", "like"…)`;
           if (lo >= 0) text += `. Ponto mais fraco: ${dims[lo]}.`; }
-        acts.push(`<button class="tf-btn sm" onclick="tfStart('speaking')">Praticar Speaking</button>`);
+        acts.push(`<button class="tf-btn sm" onclick="tfStart('speaking')">Praticar Speaking</button>`); if (mcq(d,'speaking').bad) acts.unshift(`<button class="tf-btn ghost sm" onclick="tfReview('speaking')">Revisar frases (${mcq(d,'speaking').bad})</button>`);
       } else {
         const l = d.essays[0];
         if (!l){ text = 'Nenhuma redação com feedback ainda. Escreva uma e receba análise de estrutura, conectivos e vocabulário.'; }
         else { const miss = (l.checks||[]).filter(c => !c.ok).map(c => c.label); text = miss.length ? `Na última redação faltou: ${miss.slice(0,2).join(' e ').toLowerCase()}.` : 'Última redação cumpriu todos os critérios de estrutura. Agora foque em gramática e ideias.'; }
-        acts.push(`<button class="tf-btn sm" onclick="tfStart('writing')">Escrever redação</button>`);
+        acts.push(`<button class="tf-btn sm" onclick="tfStart('writing')">Praticar Writing</button>`); if (mcq(d,'writing').bad) acts.unshift(`<button class="tf-btn ghost sm" onclick="tfReview('writing')">Revisar frases (${mcq(d,'writing').bad})</button>`);
       }
       return { s, v, sk, text, acts };
     });
@@ -3863,6 +3948,10 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
 
   // Inicia treino: MCQ (new|review) ou prompt (speaking/writing)
   window.tfStart = function(cat, mode){
+    if ((cat === 'reading' || cat === 'listening') && mode === 'review') return tfReview(cat);
+    if (mode !== 'legacy' && BANK && (mode === 'new' || cat === 'speaking' || cat === 'writing')){ const d0 = get();
+      // tarefa recomendada: a menos praticada da seção
+      const code = SEC_TASKS[cat].map(c => ({ c, t: taskStats(d0, c) })).sort((a,b) => (a.t.done/a.t.total) - (b.t.done/b.t.total))[0].c; return tfTask(code); }
     stopAll(); rec = null; tab = 'treinar'; const d = get();
     if (cat === 'reading' || cat === 'listening'){
       const arr = EX[cat] || []; const st = d.ex[cat] || {};
@@ -3871,7 +3960,7 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
       else { const fresh = shuffle(arr.filter(e => !st[e.id]).map(e => e.id)); const wrong = shuffle(arr.filter(e => st[e.id] === 'wrong').map(e => e.id)); const rest = shuffle(arr.filter(e => st[e.id] === 'correct').map(e => e.id)); ids = fresh.concat(wrong, rest); }
       ids = ids.slice(0, 10);
       if (!ids.length){ try { toast('Nenhum erro para revisar 👏'); } catch(e){} render(); return; }
-      ses = { cat, mode: mode||'new', queue: ids, i: 0, sel: null, reveal: false, t0: Date.now(), res: [] };
+      ses = { cat, mode: mode === 'legacy' ? 'new' : (mode||'new'), queue: ids, i: 0, sel: null, reveal: false, t0: Date.now(), res: [] };
     } else {
       const arr = (EX[cat] || []).filter(e => !promptFilter[cat] || e.style === promptFilter[cat]);
       const st = d.ex[cat] || {}; const pool = arr.filter(e => !st[e.id]); const pick = (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length ? pool.length : arr.length))];
@@ -4037,15 +4126,327 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   window.tfSetTarget = v => { let n = parseInt(v,10); if (isNaN(n)) n = 100; n = Math.max(0, Math.min(120, n)); mutate(d => d.target = n); };
   window.tfSetDate = v => mutate(d => d.testDate = v || '');
 
+  // ═════════════ BANCO TOEFL 2026 (1.016 itens + 520 MP3 em assets/toefl) ═════════════
+  // Carregado sob demanda. Os itens antigos (r*, l*, s*, w*) são convertidos para o mesmo formato
+  // e passam pelo mesmo player; o progresso continua em d.ex[seção][id].
+  const BANK_URL = 'assets/toefl/banco-2026.json', AUDIO_BASE = 'assets/toefl/';
+  let BANK = null, BANK_BY = null, bankState = 'idle';
+  const SEC_OF = { Reading:'reading', Listening:'listening', Writing:'writing', Speaking:'speaking' };
+  const TASK_META = {
+    RW:{ pt:'Completar palavras',   ico:'🔤', per:3 }, RD:{ pt:'Leitura do dia a dia', ico:'📰', groups:2 }, RA:{ pt:'Texto acadêmico', ico:'📚', groups:1 },
+    LR:{ pt:'Escolher a resposta',  ico:'💬', per:10 }, LC:{ pt:'Conversa', ico:'🗣️', groups:2 }, LN:{ pt:'Aviso', ico:'📢', groups:2 }, LT:{ pt:'Aula acadêmica', ico:'🎓', groups:1 },
+    WB:{ pt:'Montar a frase',       ico:'🧩', per:10 }, WE:{ pt:'E-mail', ico:'✉️', per:1 }, WD:{ pt:'Discussão acadêmica', ico:'💭', per:1 },
+    SR:{ pt:'Ouvir e repetir',      ico:'🔁', groups:1 }, SI:{ pt:'Entrevista', ico:'🎙️', groups:1 },
+  };
+  const SEC_TASKS = { reading:['RW','RD','RA'], listening:['LR','LC','LN','LT'], writing:['WB','WE','WD'], speaking:['SR','SI'] };
+  const GRADED = { choice:1, cloze:1, order:1, repeat:1 };
+  function loadBank(){
+    if (BANK || bankState === 'loading') return; bankState = 'loading';
+    fetch(BANK_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(b => { BANK = b; BANK_BY = new Map(b.items.map(x => [x.id, x])); bankState = 'ok'; if (!ses) render(); })
+      .catch(() => { bankState = 'error'; if (!ses) render(); });
+  }
+  // Item unificado: do banco novo ou convertido do banco antigo
+  function item(id){
+    if (BANK_BY && BANK_BY.has(id)) return BANK_BY.get(id);
+    const c = { r:'reading', l:'listening', s:'speaking', w:'writing' }[String(id)[0]]; const e = c && exById(c, id); if (!e) return null;
+    if (c === 'reading') return { id, section:'Reading', task:'Vocabulário em contexto', code:'VC', kind:'choice', text:e.passage, word:e.word, prompt:e.question, options:e.options, solution:{ index:e.answer, answer:e.options[e.answer], feedback_pt:e.explanation||'' } };
+    if (c === 'listening') return { id, section:'Listening', task:'Trechos curtos', code:'LX', kind:'choice', tts:e.transcript, prompt:e.question, options:e.options, solution:{ index:e.answer, answer:e.options[e.answer], feedback_pt:'Releia a transcrição: a resposta está no trecho destacado.', transcript:[{ speaker:'A', text:e.transcript }] } };
+    return null;
+  }
+  const codeOf = it => it.code || String(it.id).slice(0,2);
+  const secOfItem = it => SEC_OF[it.section] || 'reading';
+  const idsOf = code => BANK ? BANK.items.filter(x => x.id.startsWith(code)).map(x => x.id) : [];
+  const groupsOf = code => { const m = new Map(); (BANK ? BANK.items : []).forEach(x => { if (x.id.startsWith(code)){ if (!m.has(x.group_id)) m.set(x.group_id, []); m.get(x.group_id).push(x); } }); return [...m.values()].map(g => g.sort((a,b) => a.position - b.position)); };
+  function taskStats(d, code){
+    const sec = { R:'reading', L:'listening', W:'writing', S:'speaking' }[code[0]]; const st = d.ex[sec] || {};
+    const ids = idsOf(code); let done = 0, ok = 0, bad = 0; ids.forEach(id => { const v = st[id]; if (v){ done++; if (v === 'correct') ok++; else if (v === 'wrong') bad++; } });
+    return { total: ids.length, done, ok, bad, acc: (ok + bad) ? ok/(ok+bad) : null };
+  }
+
+  // ---------- montar sessões ----------
+  function startBank(title, ids, extra){
+    stopAll(); rec = null; tab = 'treinar';
+    ses = Object.assign({ mode:'bank', title, queue: ids, i: 0, res: [], st: {}, t0: Date.now() }, extra || {});
+    render(); scrollTop(); bkAuto();
+  }
+  window.tfTask = function(code){
+    if (!BANK){ loadBank(); try { toast('Carregando o banco de exercícios…'); } catch(e){} return; }
+    const d = get(), sec = { R:'reading', L:'listening', W:'writing', S:'speaking' }[code[0]], st = d.ex[sec] || {}, m = TASK_META[code];
+    let ids;
+    if (m.groups){ const gs = groupsOf(code); const fresh = shuffle(gs.filter(g => g.some(x => !st[x.id]))); const pick = (fresh.length ? fresh : shuffle(gs)).slice(0, m.groups); ids = pick.flat().map(x => x.id); }
+    else { const all = idsOf(code); const fresh = shuffle(all.filter(id => !st[id])); const wrong = shuffle(all.filter(id => st[id] === 'wrong')); ids = fresh.concat(wrong, shuffle(all.filter(id => st[id] && st[id] !== 'wrong'))).slice(0, m.per || 1); }
+    startBank(`${m.ico} ${m.pt}`, ids, { code });
+  };
+  window.tfMix = function(i){ if (!BANK) return; const s = BANK.sets[i]; startBank(`🧪 Treino misto ${String(i+1).padStart(2,'0')}`, s.items.slice(), { mix: i }); };
+  window.tfReview = function(sec){
+    const d = get(); const st = d.ex[sec] || {};
+    const ids = shuffle(Object.keys(st).filter(id => st[id] === 'wrong' && item(id))).slice(0, 15);
+    if (!ids.length){ try { toast('Nenhum erro para revisar 👏'); } catch(e){} return; }
+    startBank(`↺ Revisão de erros · ${skOf(sec).name}`, ids, { review: sec });
+  };
+
+  // ---------- áudio ----------
+  function bkAudio(){ return document.getElementById('bk-audio'); }
+  window.bkPlay = function(){ const it = item(ses.queue[ses.i]); if (!it) return;
+    if (it.tts){ try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(it.tts); u.lang = 'en-US'; u.rate = .95; window.speechSynthesis.speak(u); } catch(e){} return; }
+    const a = bkAudio(); if (a){ try { a.currentTime = 0; a.play(); } catch(e){} } };
+  // Toca sozinho no começo de cada grupo de Listening e nas tarefas de fala
+  function bkAuto(){
+    if (!ses || ses.mode !== 'bank') return; const it = item(ses.queue[ses.i]); if (!it) return;
+    const prev = ses.i > 0 ? item(ses.queue[ses.i-1]) : null; const sameGroup = prev && prev.group_id && prev.group_id === it.group_id;
+    if ((it.audio || it.tts) && (it.kind === 'repeat' || it.kind === 'interview' || !sameGroup)) setTimeout(() => { if (ses && item(ses.queue[ses.i]) === it) bkPlay(); }, 450);
+  }
+
+  // ---------- respostas ----------
+  function record(it, ok, extra){
+    const ms = Math.min(15*60*1000, Date.now() - ses.t0); const sec = secOfItem(it);
+    ses.res.push(Object.assign({ id: it.id, ok, ms }, extra || {}));
+    mutate(d => { d.ex[sec][it.id] = ok === true ? 'correct' : ok === false ? 'wrong' : 'done'; if (ok !== null) d.att.push({ c: sec, id: it.id, ok, t: today(), ms }); }, true);
+  }
+  const cur = () => ses.st[ses.i] || (ses.st[ses.i] = {});
+  window.bkPick = function(i){ const s = cur(); if (s.done) return; const it = item(ses.queue[ses.i]); s.sel = i; s.done = true; record(it, i === it.solution.index); render(); };
+  window.bkGap = function(i, v){ const s = cur(); (s.gaps = s.gaps || [])[i] = v; };
+  window.bkCheckCloze = function(){ const s = cur(); if (s.done) return; const it = item(ses.queue[ses.i]); s.gaps = s.gaps || [];
+    // lê o que estiver nos campos (inclusive preenchimento automático do navegador)
+    document.querySelectorAll('.cz-in').forEach((el, i) => s.gaps[i] = el.value);
+    s.marks = it.solution.answers.map((a, i) => String(s.gaps[i]||'').trim().toLowerCase() === a.missing.toLowerCase());
+    s.score = s.marks.filter(Boolean).length; s.done = true; record(it, s.score >= 8, { sc: s.score/10 }); render(); };
+  window.bkPiece = function(i){ const s = cur(); if (s.done) return; s.picks = s.picks || []; const k = s.picks.indexOf(i); if (k >= 0) s.picks.splice(k, 1); else s.picks.push(i); render(); };
+  window.bkClearPieces = function(){ const s = cur(); if (!s.done){ s.picks = []; render(); } };
+  window.bkCheckOrder = function(){ const s = cur(); if (s.done) return; const it = item(ses.queue[ses.i]); const got = (s.picks||[]).map(i => it.pieces[i]);
+    s.ok = got.length === it.solution.order.length && got.every((p,i) => p === it.solution.order[i]); s.done = true; record(it, s.ok); render(); };
+  window.bkNext = function(){ if (!ses) return; stopAll(); rec = null; try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
+    ses.i++; ses.t0 = Date.now(); render(); scrollTop(); bkAuto(); };
+  window.bkSkip = function(){ if (!ses) return; ses.res.push({ id: ses.queue[ses.i], ok: null, skip: true, ms: 0 }); bkNext(); };
+
+  // ---------- escrita (e-mail e discussão) ----------
+  window.bkText = function(v){ const s = cur(); s.text = v; const el = document.getElementById('bk-wc'); if (el) el.textContent = words(v).length + ' palavras'; };
+  window.bkWriteTimer = function(){ const it = item(ses.queue[ses.i]); countdown(it.seconds || 420, 'Escrevendo', () => { try { toast('⏰ Tempo esgotado — veja o feedback'); } catch(x){} }); };
+  window.bkWriteCheck = function(){ const s = cur(); const it = item(ses.queue[ses.i]); const t = s.text || ''; if (words(t).length < 15){ try { toast('Escreva um pouco mais para ver o feedback'); } catch(x){} return; }
+    if (timer){ clearInterval(timer); timer = null; } s.auto = autoWrite(it, t); s.self = s.self || []; s.phase = 'feedback'; render(); scrollTop(); };
+  window.bkPhase = function(p){ if (!ses) return; cur().phase = p; render(); };
+  window.bkSelf = function(i){ const s = cur(); s.self = s.self || []; s.self[i] = !s.self[i]; render(); };
+  window.bkWriteSave = function(){ const s = cur(); const it = item(ses.queue[ses.i]); const sc = writeScore(it, s); s.saved = sc; s.done = true;
+    record(it, null);
+    mutate(d => d.essays.unshift({ id: uid(), exId: it.id, kind: it.kind, style: TASK_META[codeOf(it)].pt, date: today(), words: words(s.text).length, score30: sc, checks: s.auto.checks.map(c => ({ ok: c.ok, label: c.label })), text: String(s.text||'').slice(0, 8000) }), true);
+    try { toast(`✍️ Salvo · ${sc}/30`); } catch(x){} render(); };
+  function autoWrite(it, t){
+    const w = words(t), n = w.length, low = ' ' + t.toLowerCase().replace(/\s+/g,' ') + ' ';
+    const paras = t.split(/\n\s*\n/).filter(p => words(p).length >= 1).length;
+    const trans = TRANSITIONS.filter(x => new RegExp('(^|[^a-z])' + x.replace(/ /g,'\\s+') + '([^a-z]|$)').test(low));
+    const div = n ? new Set(w).size / n : 0; const checks = [];
+    if (it.kind === 'email'){
+      checks.push({ ok: /^\s*(dear|hello|hi|good (morning|afternoon|evening))\b/i.test(t), label: 'Saudação no início', tip: 'Comece com "Dear ' + (it.recipient||'…') + '," ou "Hello …,".' });
+      checks.push({ ok: /(regards|sincerely|best|thank you|thanks|cheers)[^\n]*\n?\s*\w*\s*$/i.test(t.trim()), label: 'Despedida no final', tip: 'Feche com "Best regards," / "Thank you," e seu nome.' });
+      checks.push({ ok: n >= 80 && n <= 220, label: 'Tamanho adequado (80–220 palavras)', tip: `Você escreveu ${n} palavras.` });
+      checks.push({ ok: paras >= 3, label: 'Parágrafos separados', tip: 'Separe saudação, corpo e despedida.' });
+    } else {
+      const names = (it.posts||[]).map(p => (p.split(/\s+[—-]\s+/)[0]||'').trim()).filter(Boolean);
+      checks.push({ ok: n >= (it.target_words || 100), label: `Pelo menos ${it.target_words || 100} palavras`, tip: `Você escreveu ${n}.` });
+      checks.push({ ok: /\b(i (strongly )?(believe|think|agree|disagree|would|feel)|in my (opinion|view)|from my perspective)\b/i.test(t), label: 'Posição clara', tip: 'Diga logo sua posição ("I would…", "I believe…").' });
+      checks.push({ ok: names.some(nm => new RegExp('\\b' + nm + '\\b', 'i').test(t)), label: 'Dialoga com um colega', tip: `Cite ${names.join(' ou ') || 'um colega'} para concordar ou discordar.` });
+      checks.push({ ok: /\b(for example|for instance|consider|imagine|such as)\b/i.test(t), label: 'Exemplo concreto', tip: 'Inclua "For example, …" com um caso específico.' });
+    }
+    checks.push({ ok: trans.length >= 3, label: 'Conectivos', tip: `Usou ${trans.length}. Inclua "however", "because", "therefore"…` });
+    checks.push({ ok: div >= .45, label: 'Vocabulário variado', tip: 'Evite repetir as mesmas palavras.' });
+    return { n, paras, trans, div: Math.round(div*100), checks };
+  }
+  function selfItems(it){ return (it.kind === 'email' ? (it.requirements||[]).map(r => 'Cumpri: ' + r) : []).concat((BANK && BANK.rubrics_pt && BANK.rubrics_pt[it.kind]) || []); }
+  function writeScore(it, s){ const a = s.auto.checks.filter(c => c.ok).length / s.auto.checks.length; const items = selfItems(it); const b = items.length ? (s.self||[]).filter(Boolean).length / items.length : a;
+    const cap = s.auto.n < 40 ? 12 : 30; return Math.min(cap, Math.round((a*.45 + b*.55) * 30)); }
+
+  // ---------- fala (repetir e entrevista) ----------
+  function recStart(secs, done){
+    rec = { chunks: [], url: null, transcript: '', interim: '', started: Date.now(), secs: 0, mic: false };
+    (async () => {
+      try { if (navigator.mediaDevices && window.MediaRecorder){ rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); rec.mr = new MediaRecorder(rec.stream);
+        rec.mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+        rec.mr.onstop = () => { try { rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' })); const el = document.getElementById('bk-rec-audio'); if (el) el.src = rec.url; } catch(x){} };
+        rec.mr.start(); rec.mic = true; } } catch(err){ rec.mic = false; }
+      const m = document.getElementById('tf-mic'); if (m) m.textContent = rec.mic ? '● gravando' : 'sem microfone — fale assim mesmo';
+    })();
+    try { if (SR){ const r = new SR(); r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+      r.onresult = ev => { let fin = '', mid = ''; for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else mid += t; } rec.transcript = fin; rec.interim = mid; const el = document.getElementById('tf-live'); if (el) el.textContent = (fin + mid).trim() || '…'; };
+      r.onerror = () => {}; r.start(); rec.sr = r; } } catch(err){}
+    countdown(secs, 'Fale agora', () => done && done());
+  }
+  function recStop(){
+    if (!rec) return null; if (timer){ clearInterval(timer); timer = null; }
+    rec.secs = Math.max(1, Math.round((Date.now() - rec.started)/1000));
+    try { rec.sr && rec.sr.stop(); } catch(e){} try { rec.mr && rec.mr.state !== 'inactive' && rec.mr.stop(); } catch(e){} try { rec.stream && rec.stream.getTracks().forEach(t => t.stop()); } catch(e){}
+    rec.transcript = (rec.transcript + ' ' + (rec.interim||'')).trim(); const w = words(rec.transcript);
+    rec.words = w.length; rec.wpm = w.length ? Math.round(w.length/(rec.secs/60)) : 0; rec.fillers = (rec.transcript.match(FILLERS)||[]).length; rec.distinct = w.length ? Math.round(new Set(w).size/w.length*100) : 0;
+    return rec;
+  }
+  // Quantas palavras da frase-alvo apareceram, na ordem (maior subsequência comum)
+  function matchWords(target, said){
+    const a = words(target), b = words(said); const L = Array.from({ length: a.length+1 }, () => new Array(b.length+1).fill(0));
+    for (let i = a.length-1; i >= 0; i--) for (let j = b.length-1; j >= 0; j--) L[i][j] = a[i] === b[j] ? 1 + L[i+1][j+1] : Math.max(L[i+1][j], L[i][j+1]);
+    const hit = new Array(a.length).fill(false); let i = 0, j = 0; while (i < a.length && j < b.length){ if (a[i] === b[j]){ hit[i] = true; i++; j++; } else if (L[i+1][j] >= L[i][j+1]) i++; else j++; }
+    return { a, hit, ratio: a.length ? hit.filter(Boolean).length / a.length : 0 };
+  }
+  window.bkSpeak = function(){ const s = cur(); const it = item(ses.queue[ses.i]); s.phase = 'rec'; render(); recStart(it.kind === 'repeat' ? Math.max(8, Math.min(12, it.seconds || 10)) : (it.seconds || 45), () => bkSpeakStop()); };
+  window.bkSpeakStop = function(){ const s = cur(); if (s.phase !== 'rec') return; const it = item(ses.queue[ses.i]); const r = recStop() || {};
+    s.r = { secs: r.secs, words: r.words, wpm: r.wpm, fillers: r.fillers, distinct: r.distinct, transcript: r.transcript, mic: r.mic };
+    if (it.kind === 'repeat'){ if (r.transcript){ const m = matchWords(it.solution.answer, r.transcript); s.m = m; s.done = true; record(it, m.ratio >= .8, { sc: m.ratio }); } s.phase = 'review'; }
+    else { s.self = s.self || []; s.phase = 'review'; }
+    render(); };
+  window.bkRepeatSelf = function(ok){ const s = cur(); if (s.done) return; const it = item(ses.queue[ses.i]); s.done = true; s.selfOk = ok; record(it, ok); render(); };
+  window.bkSpeakSave = function(){ const s = cur(); const it = item(ses.queue[ses.i]); const items = (BANK && BANK.rubrics_pt.interview) || []; const r = s.r || {};
+    const self = items.length ? (s.self||[]).filter(Boolean).length / items.length : .5; const auto = r.words ? Math.min(1, (r.words >= 70 ? .5 : r.words/140) + (r.fillers <= 3 ? .25 : .1) + (r.distinct >= 50 ? .25 : .1)) : self;
+    const sc = Math.round((self*.6 + auto*.4) * 30); s.saved = sc; s.done = true; record(it, null);
+    mutate(d => d.speak.unshift({ id: uid(), exId: it.id, style: 'Entrevista', date: today(), secs: r.secs||0, words: r.words||0, wpm: r.wpm||0, fillers: r.fillers||0, rub: [], score30: sc, transcript: String(r.transcript||'').slice(0, 2000) }), true);
+    try { toast(`🎙️ Resposta salva · ${sc}/30`); } catch(x){} render(); };
+  window.bkRedo = function(){ stopAll(); rec = null; const s = cur(); if (s.done && s.saved == null && item(ses.queue[ses.i]).kind !== 'repeat') return; ses.st[ses.i] = {}; ses.res = ses.res.filter(x => x.id !== ses.queue[ses.i]); render(); bkPlay(); };
+
+  // ---------- telas do player ----------
+  const trHtml = tr => (tr||[]).map(t => `<p><b>${esc(t.speaker||'')}</b> ${esc(t.text)}</p>`).join('');
+  function vBank(d){
+    const n = ses.queue.length; if (ses.i >= n) return vBankSummary(d);
+    const it = item(ses.queue[ses.i]); if (!it){ ses.i++; return vBank(d); }
+    const sec = secOfItem(it), s = skOf(sec), st = cur(), code = codeOf(it), meta = TASK_META[code] || { pt: it.task, ico: s.ico };
+    const dots = n <= 24 ? ses.queue.map((id, i) => { const r = ses.res.find(x => x.id === id); return `<span class="tf-dot ${r ? (r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'done') : i === ses.i ? 'cur' : ''}"></span>`; }).join('') : `<span class="tf-prog"><span style="width:${ses.i/n*100}%"></span></span>`;
+    const top = `<div class="tf-sbar" style="--sc:${s.color}"><button class="tf-back" onclick="tfQuit()">✕ Sair</button><span class="tf-sbar-t">${esc(ses.title)}</span><span class="tf-dots">${dots}</span><span class="tf-sbar-n">${ses.i+1}/${n}</span></div>`;
+    const head = `<div class="bk-hd"><span class="bk-task" style="color:${s.color}">${meta.ico} ${esc(meta.pt)}</span>${it.level ? `<span class="bk-lv">${it.level}</span>` : ''}${it.topic ? `<span class="bk-topic">${esc(it.topic)}</span>` : ''}${it.group_size > 1 ? `<span class="bk-topic">questão ${it.position} de ${it.group_size}</span>` : ''}${it.seconds ? `<span class="bk-time">⏱ ${it.seconds >= 60 ? Math.round(it.seconds/60)+' min' : it.seconds+'s'}</span>` : ''}</div>`;
+    const audio = (it.audio || it.tts) ? `<div class="tf-audio"><button class="tf-play" onclick="bkPlay()" aria-label="Ouvir">▶</button><div><b>${it.kind==='repeat'?'Ouça a frase':it.kind==='interview'?'Ouça a pergunta':'Ouça o áudio'}</b><span>${it.tts ? 'voz do navegador' : (it.duration_ms ? Math.round(it.duration_ms/1000)+'s' : '')}${st.done ? '' : it.kind === 'choice' ? ' · a transcrição aparece depois de responder' : ''}</span></div>${it.audio ? `<audio id="bk-audio" preload="auto" src="${AUDIO_BASE}${esc(it.audio)}"></audio>` : ''}<button class="tf-btn ghost sm" onclick="bkPlay()">↻ Ouvir de novo</button></div>` : '';
+    let body = '';
+    if (it.kind === 'choice') body = bkChoice(it, st, s, audio, d);
+    else if (it.kind === 'cloze') body = bkCloze(it, st, s);
+    else if (it.kind === 'order') body = bkOrder(it, st, s);
+    else if (it.kind === 'email' || it.kind === 'discussion') body = bkWrite(it, st, s);
+    else if (it.kind === 'repeat' || it.kind === 'interview') body = bkSpeech(it, st, s, audio);
+    const nextBtn = st.done || st.saved != null ? `<div class="tf-next"><button class="tf-btn" onclick="bkNext()">${ses.i+1 < n ? 'Próxima →' : 'Ver resultado →'}</button></div>` : `<div class="tf-next"><button class="tf-back" onclick="bkSkip()">Pular</button></div>`;
+    return top + `<section class="tf-card tf-q" style="--sc:${s.color}">${head}${body}${nextBtn}</section>`;
+  }
+  function bkChoice(it, st, s, audio, d){
+    const rv = !!st.done, ok = rv && st.sel === it.solution.index;
+    let stim = '';
+    if (it.text){ let t = esc(it.text); if (it.word) t = t.replace(new RegExp('\\b(' + it.word + ')\\b','i'), '<mark>$1</mark>'); stim = `<div class="tf-passage ${it.text.length > 600 ? 'long' : ''}">${t.replace(/\n/g,'<br>')}</div>`; }
+    else stim = audio;
+    const opts = it.options.map((o,i) => { let c = 'tf-opt'; if (rv){ if (i === it.solution.index) c += ' ok'; else if (i === st.sel) c += ' bad'; else c += ' dim'; } return `<button class="${c}" ${rv?'disabled':''} onclick="bkPick(${i})"><span class="tf-opt-k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`; }).join('');
+    let fb = '';
+    if (rv){ fb = `<div class="tf-fb ${ok?'ok':'bad'}"><div class="tf-fb-hd">${ok ? '✓ Correto' : `✗ Resposta certa: ${'ABCD'[it.solution.index]} — ${esc(it.solution.answer)}`}</div><div class="tf-fb-tx">${esc(it.solution.feedback_pt||'')}</div>
+      ${it.solution.transcript ? `<div class="tf-fb-tr"><span class="tf-k">Transcrição</span>${it.tts ? `<p>${hlTranscript(it.tts, it.solution.answer)}</p>` : trHtml(it.solution.transcript)}</div>` : ''}
+      ${it.word && !ok ? (d.vocab.some(v => v.word.toLowerCase() === it.word.toLowerCase()) ? `<div class="tf-fb-note">🗂 "${esc(it.word)}" já está no seu vocabulário.</div>` : `<button class="tf-btn ghost sm" onclick="tfSaveWord('reading','${it.id}')">🗂 Salvar "${esc(it.word)}" no vocabulário</button>`) : ''}</div>`; }
+    return `${stim}<div class="tf-qt">${esc(it.prompt)}</div><div class="tf-opts">${opts}</div>${fb}`;
+  }
+  function bkCloze(it, st, s){
+    let gi = 0; const done = !!st.done;
+    const html = esc(it.text).replace(/_+/g, m => { const i = gi++; const g = it.gaps[i] || { length: m.length }; const a = it.solution.answers[i]; const v = (st.gaps||[])[i] || '';
+      if (done){ const okk = st.marks[i]; return `<span class="cz ${okk?'ok':'bad'}">${okk ? `<b>${esc(a.missing)}</b>` : `<s>${esc(v)||'∅'}</s><b>${esc(a.missing)}</b>`}</span>`; }
+      return `<input class="cz-in" style="width:${Math.max(2, g.length)+1.4}ch" maxlength="${g.length+2}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v)}" oninput="bkGap(${i},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=this.parentNode.querySelectorAll('.cz-in')[${i+1}];if(n)n.focus();else bkCheckCloze();}" aria-label="lacuna ${i+1}">`; });
+    return `<div class="tf-qt">${esc(it.prompt)} <small class="bk-sub">Escreva só as letras que faltam.</small></div><div class="tf-passage cz-text">${html}</div>
+      ${done ? `<div class="tf-fb ${st.score>=8?'ok':'bad'}"><div class="tf-fb-hd">${st.score}/10 lacunas certas<span>${st.score>=8?'ótimo':'revise as palavras em vermelho'}</span></div><div class="tf-fb-tx">${esc(it.solution.feedback_pt||'')}</div></div>` : `<div class="tf-tc-act"><button class="tf-btn" onclick="bkCheckCloze()">Corrigir</button></div>`}`;
+  }
+  function bkOrder(it, st, s){
+    const picks = st.picks || [], done = !!st.done;
+    const line = picks.map(i => `<button class="bk-chip on" onclick="bkPiece(${i})" ${done?'disabled':''}>${esc(it.pieces[i])}</button>`).join('') || `<span class="bk-ph">toque nas peças abaixo, na ordem</span>`;
+    const pool = it.pieces.map((p,i) => picks.includes(i) ? '' : `<button class="bk-chip" onclick="bkPiece(${i})">${esc(p)}</button>`).join('');
+    const full = picks.length === it.pieces.length;
+    return `<div class="tf-qt">${esc(it.prompt)}</div>${it.text ? `<div class="bk-ctx">💬 “${esc(it.text)}”</div>` : ''}
+      <div class="bk-line ${done ? (st.ok ? 'ok' : 'bad') : ''}"><span class="bk-fix">${esc(it.prefix||'')}</span>${line}<span class="bk-fix">${esc(it.ending||'')}</span></div>
+      ${done ? `<div class="tf-fb ${st.ok?'ok':'bad'}"><div class="tf-fb-hd">${st.ok ? '✓ Correto' : '✗ Ordem de referência'}</div><div class="tf-fb-tx"><b>${esc(it.solution.answer)}</b><br>${esc(it.solution.feedback_pt||'')}${st.ok ? '' : '<br><i>Às vezes outra ordem também é gramatical — compare com a referência.</i>'}</div></div>`
+        : `<div class="bk-pool">${pool}</div><div class="tf-tc-act"><button class="tf-btn" ${full?'':'disabled'} onclick="bkCheckOrder()">Corrigir</button>${picks.length ? `<button class="tf-btn ghost" onclick="bkClearPieces()">Limpar</button>` : ''}</div>`}`;
+  }
+  function bkWrite(it, st, s){
+    const isMail = it.kind === 'email'; const t = st.text || '';
+    const brief = isMail ? `<div class="bk-mail"><div><span>Para</span><b>${esc(it.recipient||'')}</b></div><div><span>Assunto</span><b>${esc(it.subject||'')}</b></div></div><div class="tf-prompt">${esc(it.prompt)}</div><ul class="bk-req">${(it.requirements||[]).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+      : `<div class="bk-prof"><span class="tf-k">Professor</span><p>${esc(it.professor||'')}</p></div>${(it.posts||[]).map(p => `<div class="bk-post">${esc(p)}</div>`).join('')}<div class="tf-tip">💡 ${esc(it.prompt)}</div>`;
+    if (st.phase === 'feedback' || st.saved != null){
+      const a = st.auto, items = selfItems(it), sc = st.saved != null ? st.saved : writeScore(it, st);
+      return `${brief}<div class="tf-fbw-top"><div class="tf-sum-ring sm" style="--p:${Math.round(sc/30*100)}"><b>${sc}</b><span>/30</span></div><div><div class="tf-card-t" style="margin:0">Feedback</div><div class="tf-note" style="margin:4px 0 0">${a.n} palavras · ${a.trans.length} conectivos · ${a.div}% palavras diferentes — nota = critérios automáticos + sua autoavaliação</div></div></div>
+        <div class="tf-checks">${a.checks.map(c => `<div class="tf-check ${c.ok?'ok':'bad'}"><span>${c.ok?'✓':'✗'}</span><div><b>${c.label}</b>${c.ok?'':`<i>${esc(c.tip)}</i>`}</div></div>`).join('')}</div>
+        ${items.length ? `<div class="tf-card-t" style="margin-top:16px">Confira você mesmo <small>marque o que seu texto cumpre</small></div><div class="bk-self">${items.map((x,i) => `<button class="bk-tick ${(st.self||[])[i]?'on':''}" ${st.saved!=null?'disabled':''} onclick="bkSelf(${i})"><span>${(st.self||[])[i]?'✓':''}</span>${esc(x)}</button>`).join('')}</div>` : ''}
+        <div class="bk-model"><span class="tf-k">Resposta-modelo (uma das possíveis)</span><p>${esc(it.solution.model||'').replace(/\n/g,'<br>')}</p></div>
+        <div class="tf-fb-tx" style="margin-top:10px">${esc(it.solution.feedback_pt||'')}</div>
+        <div class="bk-mine"><span class="tf-k">Seu texto</span><p>${esc(t).replace(/\n/g,'<br>')}</p></div>
+        ${st.saved != null ? '' : `<div class="tf-tc-act"><button class="tf-btn ghost" onclick="bkPhase('write')">✎ Continuar editando</button><button class="tf-btn" onclick="bkWriteSave()">Salvar com nota ${sc}/30</button></div>`}`;
+    }
+    return `${brief}<div class="tf-timer"><div class="tf-timer-v"><span id="tf-phase">Pronto</span><b id="tf-timer">${Math.round((it.seconds||420)/60)} min</b></div><div class="tf-timer-bar"><span id="tf-timer-bar"></span></div></div>
+      <textarea class="tf-essay" style="min-height:${isMail?220:260}px" placeholder="${isMail ? 'Dear ' + esc(it.recipient||'') + ',' : 'Write your contribution here…'}" oninput="bkText(this.value)">${esc(t)}</textarea>
+      <div class="tf-wc"><span id="bk-wc">${words(t).length} palavras</span><span>${isMail ? '7 minutos' : 'mínimo ' + (it.target_words||100) + ' palavras · 10 minutos'}</span></div>
+      <div class="tf-tc-act"><button class="tf-btn ghost" onclick="bkWriteTimer()">⏱ Iniciar cronômetro</button><button class="tf-btn" onclick="bkWriteCheck()">Ver feedback</button></div>`;
+  }
+  function bkSpeech(it, st, s, audio){
+    const isRep = it.kind === 'repeat';
+    const intro = `${audio}<div class="tf-tip">💡 ${esc(it.prompt)}${isRep ? ' A frase só aparece depois que você responder.' : ` Você tem ${it.seconds||45}s.`}</div>`;
+    if (!st.phase) return intro + `<div class="tf-tc-act"><button class="tf-btn" onclick="bkSpeak()">🎤 ${isRep ? 'Repetir agora' : 'Responder agora'}</button>${isRep ? `<button class="tf-btn ghost" onclick="bkPhase('review')">Sem microfone: só conferir</button>` : ''}</div>
+      <div class="tf-note">A gravação fica só neste aparelho e não é salva. ${SR ? 'A transcrição automática compara sua fala com a referência.' : 'Para transcrever sua fala, use o Chrome.'}</div>`;
+    if (st.phase === 'rec') return intro + `<div class="tf-timer live"><div class="tf-timer-v"><span id="tf-phase">Fale agora</span><b id="tf-timer">…</b></div><div class="tf-timer-bar"><span id="tf-timer-bar"></span></div></div>
+      <div class="tf-live"><span class="tf-k"><span id="tf-mic">● iniciando microfone…</span>${SR ? ' · transcrição ao vivo' : ''}</span><p id="tf-live">…</p></div>
+      <div class="tf-tc-act"><button class="tf-btn" onclick="bkSpeakStop()">■ Terminar</button></div>`;
+    const r = st.r || {};
+    const rAudio = `<audio id="bk-rec-audio" controls class="tf-audio-el" ${rec && rec.url ? `src="${rec.url}"` : ''}></audio>`;
+    if (isRep){
+      const tgt = st.m ? st.m.a.map((w,i) => `<span class="${st.m.hit[i]?'w-ok':'w-miss'}">${esc(w)}</span>`).join(' ') : esc(it.solution.answer);
+      return intro + `${r.mic ? rAudio : ''}<div class="tf-fb ${st.done ? (st.m ? (st.m.ratio >= .8 ? 'ok' : 'bad') : (st.selfOk ? 'ok' : 'bad')) : ''}">
+        <div class="tf-fb-hd">${st.m ? `${Math.round(st.m.ratio*100)}% das palavras na ordem certa` : 'Frase de referência'}<span>${st.m ? (st.m.ratio >= .8 ? 'bom' : 'repita prestando atenção nas palavras em vermelho') : ''}</span></div>
+        <p class="bk-rep">${tgt}</p>${r.transcript ? `<div class="tf-fb-note">Você disse: “${esc(r.transcript)}”</div>` : ''}<div class="tf-fb-tx">${esc(it.solution.feedback_pt||'')}</div>
+        ${st.done ? '' : `<div class="tf-tc-act"><button class="tf-btn ok sm" onclick="bkRepeatSelf(true)">✓ Repeti certo</button><button class="tf-btn ghost sm" onclick="bkRepeatSelf(false)">✗ Errei</button></div>`}</div>
+        <div class="tf-tc-act"><button class="tf-btn ghost sm" onclick="bkRedo()">↻ Tentar de novo</button></div>`;
+    }
+    const items = (BANK && BANK.rubrics_pt.interview) || [];
+    const metric = (v, l, good) => `<div class="tf-met ${good==null?'':good?'ok':'warn'}"><b>${v}</b><span>${l}</span></div>`;
+    const hasW = !!r.words;
+    return intro + `${r.mic ? rAudio : ''}<div class="tf-mets">${metric((r.secs||0)+'s','duração',null)}${metric(hasW?r.words:'—','palavras',hasW?r.words>=60:null)}${metric(hasW?r.wpm:'—','palavras/min',hasW?(r.wpm>=110&&r.wpm<=170):null)}${metric(hasW?r.fillers:'—','vícios de fala',hasW?r.fillers<=3:null)}${metric(hasW?r.distinct+'%':'—','palavras diferentes',hasW?r.distinct>=50:null)}</div>
+      ${r.transcript ? `<div class="tf-live"><span class="tf-k">O que você disse</span><p>${esc(r.transcript)}</p></div>` : ''}
+      <div class="bk-prof"><span class="tf-k">Pergunta</span><p>${trHtml(it.solution.transcript)}</p></div>
+      <div class="bk-model"><span class="tf-k">Um começo possível</span><p>${esc(it.solution.starter||'')}</p></div><div class="tf-fb-tx">${esc(it.solution.feedback_pt||'')}</div>
+      <div class="tf-card-t" style="margin-top:16px">Sua resposta… <small>marque o que você fez</small></div>
+      <div class="bk-self">${items.map((x,i) => `<button class="bk-tick ${(st.self||[])[i]?'on':''}" ${st.saved!=null?'disabled':''} onclick="bkSelf(${i})"><span>${(st.self||[])[i]?'✓':''}</span>${esc(x)}</button>`).join('')}</div>
+      ${st.saved != null ? `<div class="tf-rub-tot"><span>Nota estimada</span><b>${st.saved}<small>/30</small></b></div>` : `<div class="tf-tc-act"><button class="tf-btn ghost" onclick="bkRedo()">↻ Gravar de novo</button><button class="tf-btn" onclick="bkSpeakSave()">Salvar avaliação</button></div>`}`;
+  }
+  function vBankSummary(d){
+    const r = ses.res.filter(x => !x.skip); const gr = r.filter(x => x.ok !== null); const ok = gr.filter(x => x.ok).length; const accp = gr.length ? Math.round(ok/gr.length*100) : null;
+    const prod = r.filter(x => x.ok === null).length; const t = Math.round(avg(r.map(x => x.ms))/1000) || 0;
+    const bySec = SK.map(s => { const g = gr.filter(x => secOfItem(item(x.id)) === s.k); return g.length ? `<span style="color:${s.color}">${s.ico} ${s.name} <b>${g.filter(x => x.ok).length}/${g.length}</b></span>` : ''; }).join('');
+    const wrong = gr.filter(x => !x.ok).map(x => item(x.id)).filter(Boolean);
+    const sec0 = r.length ? secOfItem(item(r[0].id)) : 'reading'; const col = skOf(sec0).color;
+    const msg = accp == null ? (prod ? 'Produção registrada — confira o Desempenho.' : 'Sessão encerrada.') : accp >= 90 ? 'Excelente! Nível de prova alta.' : accp >= 70 ? 'Bom resultado — revise os erros e siga.' : accp >= 50 ? 'Na média. Revisar os erros agora fixa o aprendizado.' : 'Revise com calma os erros abaixo antes da próxima sessão.';
+    const again = ses.mix != null ? `tfMix(${ses.mix})` : ses.code ? `tfTask('${ses.code}')` : ses.review ? `tfReview('${ses.review}')` : `tfTab('treinar')`;
+    return `<div class="tf-sbar" style="--sc:${col}"><button class="tf-back" onclick="tfQuit()">← Treinar</button><span class="tf-sbar-t">${esc(ses.title)} · resultado</span></div>
+      <section class="tf-card tf-sum" style="--sc:${col}">
+        <div class="tf-sum-ring" style="--p:${accp||0}"><b>${accp == null ? '✓' : accp + '%'}</b><span>${gr.length ? ok + '/' + gr.length : prod + ' feitas'}</span></div>
+        <div class="tf-sum-tx"><h3>${msg}</h3>
+          <div class="tf-sum-m"><span><b>${t}s</b> por item</span>${prod ? `<span><b>${prod}</b> ${prod===1?'produção':'produções'}</span>` : ''}${bySec}</div>
+          <div class="tf-tc-act"><button class="tf-btn" onclick="${again}">▶ ${ses.mix != null ? 'Refazer este treino' : 'Nova sessão'}</button><button class="tf-btn ghost" onclick="tfTab('desempenho')">Ver desempenho</button></div></div>
+      </section>
+      ${wrong.length ? `<section class="tf-card"><div class="tf-card-t">Para revisar <small>${wrong.length}</small></div>${wrong.map(e => `<div class="tf-rv"><div class="tf-rv-q">${esc(TASK_META[codeOf(e)] ? TASK_META[codeOf(e)].pt : e.task)} · ${esc(e.prompt)}</div>
+        ${e.kind === 'cloze' ? `<div class="tf-rv-p">${esc(e.solution.full_text||'')}</div>` : e.solution.transcript ? `<div class="tf-rv-p">${e.solution.transcript.map(t => esc(t.text)).join(' ')}</div>` : e.text ? `<div class="tf-rv-p">${esc(String(e.text).slice(0, 280))}${String(e.text).length > 280 ? '…' : ''}</div>` : ''}
+        <div class="tf-rv-a">✓ ${esc(e.solution.answer || (e.solution.answers||[]).map(a => a.full).join(', '))}</div>${e.solution.feedback_pt ? `<div class="tf-rv-p">${esc(e.solution.feedback_pt)}</div>` : ''}</div>`).join('')}</section>` : ''}`;
+  }
+
+  // ---------- Treinar (lista de tarefas) ----------
+  function vTreinarBank(d){
+    if (!BANK){ loadBank(); }
+    const mixes = BANK ? BANK.sets.map((s, i) => { const done = s.items.filter(id => { const it = BANK_BY.get(id); return it && (d.ex[secOfItem(it)]||{})[id]; }).length;
+      return `<button class="bk-mix ${done >= s.items.length ? 'full' : ''}" onclick="tfMix(${i})"><b>${String(i+1).padStart(2,'0')}</b><span class="bk-mix-bar"><span style="width:${done/s.items.length*100}%"></span></span><small>${done}/${s.items.length}</small></button>`; }).join('') : '';
+    const row = (sec, code) => { const m = TASK_META[code], t = taskStats(d, code); const en = BANK ? BANK.tasks[code] : '';
+      return `<div class="bk-row"><span class="bk-row-ic">${m.ico}</span><div class="bk-row-m"><b>${m.pt}</b><small>${esc(en)}</small><span class="bk-row-bar"><span style="width:${t.total ? t.done/t.total*100 : 0}%"></span></span></div>
+        <div class="bk-row-s"><b>${t.done}/${t.total}</b><small>${t.acc == null ? (GRADED[(BANK_BY && idsOf(code)[0] && BANK_BY.get(idsOf(code)[0]).kind)] ? 'ainda não começou' : 'produção') : Math.round(t.acc*100) + '% de acerto'}</small></div>
+        <button class="tf-btn sm" onclick="tfTask('${code}')">Treinar</button></div>`; };
+    const legacy = { reading:['🗂','Vocabulário em contexto','banco anterior · 102 questões',"tfStart('reading','legacy')"], listening:['🔊','Trechos curtos','banco anterior · voz do navegador',"tfStart('listening','legacy')"], writing:['📝','Redação independente','banco anterior · 100 temas',"tfStart('writing')"], speaking:['🎤','Tema livre','banco anterior · 100 temas',"tfStart('speaking')"] };
+    const card = s => { const m = mcq(d, s.k); const L = legacy[s.k];
+      return `<section class="tf-tc bk-sec" style="--sc:${s.color}"><div class="tf-tc-hd"><span class="tf-tc-ic">${s.ico}</span><div style="flex:1"><div class="tf-tc-n">${s.name}</div><div class="tf-tc-k">${m.n} corrigidas · ${m.acc == null ? '—' : Math.round(m.acc*100) + '% de acerto'}</div></div>${m.bad ? `<button class="tf-btn ghost sm" onclick="tfReview('${s.k}')">↺ Revisar erros (${m.bad})</button>` : ''}</div>
+        ${BANK ? SEC_TASKS[s.k].map(c => row(s.k, c)).join('') : `<div class="tf-empty">${bankState === 'error' ? 'Não consegui carregar o banco novo (sem internet?). O banco anterior continua abaixo.' : 'Carregando exercícios…'}</div>`}
+        <div class="bk-row legacy"><span class="bk-row-ic">${L[0]}</span><div class="bk-row-m"><b>${L[1]}</b><small>${L[2]}</small></div><div class="bk-row-s"></div><button class="tf-btn ghost sm" onclick="${L[3]}">Treinar</button></div>
+      </section>`; };
+    return head('Treinar', BANK ? `${BANK.item_count} exercícios no formato TOEFL iBT 2026 + o banco anterior. Cada resposta gera feedback e alimenta seu Desempenho.` : 'Escolha a tarefa. Cada resposta gera feedback e alimenta seu Desempenho.')
+      + (BANK ? `<section class="tf-card"><div class="tf-card-t">🧪 Treinos mistos <small>48 exercícios das 4 seções, como uma prova curta</small></div><div class="bk-mixes">${mixes}</div></section>` : '')
+      + `<div class="tf-tgrid">${SK.map(card).join('')}</div>`;
+  }
+
   // ---------- render ----------
   function render(){
     const host = document.getElementById('tf-main'); if (!host) return;
+    loadBank();
     chartW = Math.max(300, Math.min(1060, (host.clientWidth || 980) - 42));
     const nav = document.getElementById('tf-tabs');
     if (nav) nav.innerHTML = TABS.map(t => `<button class="tf-tab ${t.k===tab?'on':''}" onclick="tfTab('${t.k}')">${t.name}</button>`).join('');
     const d = get();
     host.innerHTML = tab === 'painel' ? vPainel(d)
-      : tab === 'treinar' ? (ses ? vSession(d) : vTreinar(d))
+      : tab === 'treinar' ? (ses ? (ses.mode === 'bank' ? vBank(d) : vSession(d)) : vTreinarBank(d))
       : tab === 'desempenho' ? (essayView ? vEssay(d) : vDesempenho(d))
       : tab === 'vocab' ? (flash.active ? vFlash(d) : vVocab(d))
       : vPlano(d);
@@ -4243,13 +4644,14 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   }
 
   // ===== Desempenho =====
+  function promptOf(id){ const it = item(id); if (it) return it.kind === 'interview' ? ((it.solution.transcript||[])[0]||{}).text || it.prompt : it.kind === 'discussion' ? it.professor : it.prompt; const o = exById('speaking', id) || exById('writing', id); return o ? o.prompt : ''; }
   function vDesempenho(d){
     const wrongR = Object.entries(d.ex.reading).filter(([,v]) => v === 'wrong').length, wrongL = Object.entries(d.ex.listening).filter(([,v]) => v === 'wrong').length;
     const chips = SK.map(s => { const b = d.practices.filter(p => p.section === s.k).map(p => parseInt(p.score,10)).filter(v => !isNaN(v)); return `<span class="tf-chip" style="border-color:${s.color};color:${s.color}">${s.name}: ${b.length ? Math.max(...b) + '/30' : '—'}</span>`; }).join('');
     const sims = d.practices.length ? d.practices.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).map(p => { const s = skOf(p.section);
       return `<div class="tf-row"><span class="tf-row-d">${fmtd(p.date)}</span><span class="tf-badge" style="--sc:${s.color}">${s.name}</span><span class="tf-row-v">${p.score}<small>/30</small></span><span class="tf-row-n" title="${esc(p.notes||'')}">${esc(p.notes||'')}</span><button class="tf-x" onclick="tfDelPractice('${p.id}')" aria-label="Excluir">✕</button></div>`; }).join('') : `<div class="tf-empty">Nenhum simulado registrado. Quando fizer um teste oficial ou de prática, registre a nota de cada seção aqui — ela passa a valer como sua estimativa.</div>`;
-    const sp = d.speak.length ? d.speak.slice(0, 12).map(x => `<div class="tf-row"><span class="tf-row-d">${fmtd(x.date)}</span><span class="tf-row-n">${esc((exById('speaking', x.exId)||{}).prompt||x.style||'').slice(0,90)}</span><span class="tf-row-m">${x.wpm?x.wpm+' ppm · ':''}${x.fillers||0} vícios</span><span class="tf-row-v">${x.score30}<small>/30</small></span><button class="tf-x" onclick="tfDelSpeak('${x.id}')" aria-label="Excluir">✕</button></div>`).join('') : `<div class="tf-empty">Nenhuma resposta avaliada ainda.</div>`;
-    const es = d.essays.length ? d.essays.slice(0, 12).map(x => `<div class="tf-row click" onclick="tfOpenEssay('${x.id}')"><span class="tf-row-d">${fmtd(x.date)}</span><span class="tf-row-n">${esc((exById('writing', x.exId)||{}).prompt||x.style||'').slice(0,90)}</span><span class="tf-row-m">${x.words} palavras</span><span class="tf-row-v">${x.score30}<small>/30</small></span><span class="tf-row-go">›</span></div>`).join('') : `<div class="tf-empty">Nenhuma redação com feedback ainda.</div>`;
+    const sp = d.speak.length ? d.speak.slice(0, 12).map(x => `<div class="tf-row"><span class="tf-row-d">${fmtd(x.date)}</span><span class="tf-row-n">${esc(promptOf(x.exId)||x.style||'').slice(0,90)}</span><span class="tf-row-m">${x.wpm?x.wpm+' ppm · ':''}${x.fillers||0} vícios</span><span class="tf-row-v">${x.score30}<small>/30</small></span><button class="tf-x" onclick="tfDelSpeak('${x.id}')" aria-label="Excluir">✕</button></div>`).join('') : `<div class="tf-empty">Nenhuma resposta avaliada ainda.</div>`;
+    const es = d.essays.length ? d.essays.slice(0, 12).map(x => `<div class="tf-row click" onclick="tfOpenEssay('${x.id}')"><span class="tf-row-d">${fmtd(x.date)}</span><span class="tf-row-n">${x.kind ? `<b class="bk-kind">${esc(x.style||'')}</b> ` : ''}${esc(promptOf(x.exId)||x.style||'').slice(0,90)}</span><span class="tf-row-m">${x.words} palavras</span><span class="tf-row-v">${x.score30}<small>/30</small></span><span class="tf-row-go">›</span></div>`).join('') : `<div class="tf-empty">Nenhuma redação com feedback ainda.</div>`;
     return head('Desempenho', 'Onde você está, como evoluiu e o que revisar.') + `
       <div class="tf-2col">
         <section class="tf-card"><div class="tf-card-t">Nota por seção <small>barra branca = meta</small></div>${bars(d)}</section>
@@ -4275,6 +4677,12 @@ const TOEFL_EXERCISES = {"reading":[{"id":"r1","cat":"reading","type":"mcq","opt
   }
   function vEssay(d){
     const x = d.essays.find(e => e.id === essayView); if (!x){ essayView = null; return vDesempenho(d); }
+    const bi = x.kind ? item(x.exId) : null;
+    if (bi) return `<div class="tf-sbar" style="--sc:#1fe0b0"><button class="tf-back" onclick="tfCloseEssay()">← Desempenho</button><span class="tf-sbar-t">✍️ ${esc(x.style||'')} de ${fmtd(x.date)} · ${x.score30}/30</span><button class="tf-x" onclick="if(confirm('Excluir este texto?'))tfDelEssay('${x.id}')">Excluir</button></div>
+      <section class="tf-card"><div class="tf-prompt">${esc(promptOf(x.exId))}</div>
+        <div class="tf-checks">${(x.checks||[]).map(c => `<div class="tf-check ${c.ok?'ok':'bad'}"><span>${c.ok?'✓':'✗'}</span><div><b>${esc(c.label)}</b></div></div>`).join('')}</div>
+        <div class="bk-mine"><span class="tf-k">Seu texto</span><p>${esc(x.text||'').replace(/\n/g,'<br>')}</p></div>
+        <div class="bk-model"><span class="tf-k">Resposta-modelo</span><p>${esc(bi.solution.model||'').replace(/\n/g,'<br>')}</p></div></section>`;
     const e = exById('writing', x.exId) || {}; const fb = analyzeEssay(x.text || '', e.minWords || 300);
     return `<div class="tf-sbar" style="--sc:#1fe0b0"><button class="tf-back" onclick="tfCloseEssay()">← Desempenho</button><span class="tf-sbar-t">✍️ Redação de ${fmtd(x.date)}</span><button class="tf-x" onclick="if(confirm('Excluir esta redação?'))tfDelEssay('${x.id}')">Excluir</button></div>
       <section class="tf-card"><div class="tf-prompt">${esc(e.prompt || x.style || '')}</div></section>` + essayFeedback(fb, x.text || '', skOf('writing'));
@@ -10039,7 +10447,7 @@ function openProgPhotoModal(wkKey) {
   const bootEl = document.getElementById('oliv-boot');
   const bootLog = document.getElementById('olivBootLog');
   const BOOT_LINES = [
-    ['> INITIALIZING OLIVER OS v2.18.0', 'OK'],
+    ['> INITIALIZING OLIVER OS v2.19.0', 'OK'],
     ['> LOADING MODULES..............', 'OK'],
     ['> SYNC HANDSHAKE...............', 'OK'],
     ['> BIOMETRIC AUTH...............', 'OK'],
